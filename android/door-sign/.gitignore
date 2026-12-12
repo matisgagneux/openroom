@@ -1,0 +1,10 @@
+.gradle/
+build/
+app/.cxx/
+local.properties
+*.iml
+.idea/
+# The release signing key and its passwords: never committed (README, "Releases and the signing key")
+keystore.properties
+*.jks
+*.keystore

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenRoom</title>
+<link rel="icon" href="/static/openroom-logo-white.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-state="loading" data-view="idle">
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="/static/openroom-logo-white.svg" alt="OpenRoom">
+    <div>
+      <h1 id="room-name" data-i18n="room.room">Room</h1>
+      <p id="room-location" class="location" hidden></p>
+    </div>
+  </div>
+  <div class="top-right">
+    <p id="offline-note" class="offline-note" hidden data-i18n="room.cant_reach">Can't reach the room</p>
+    <p id="next-warning" class="next-warning" hidden></p>
+    <p id="meeting-state" class="meeting-state" hidden></p>
+    <p id="meeting-elapsed" class="meeting-elapsed" hidden></p>
+    <div class="when">
+      <p id="clock" class="clock"></p>
+      <p id="date" class="date"></p>
+    </div>
+    <!-- Meeting notes of a call (spec 2026-11-30 AI in the room, phase 3): Take notes beside Magnify, in a Jitsi Meet call on a server the organization runs; red while the room takes notes. notes.js shows it. -->
+    <button type="button" id="open-notes" class="button quiet nav" data-icon="mic" hidden data-i18n="notes.take_notes">Take notes</button>
+    <!-- Magnify (Ben, 2026-11-22): in a meeting, the TV's picture made larger to read a shared screen; app.js shows it while the platform's page can be magnified. -->
+    <button type="button" id="open-magnify" class="button quiet nav" data-icon="zoom-in" hidden data-i18n="top.magnify">Magnify</button>
+    <button type="button" id="open-touchpad" class="button quiet nav" data-icon="touchpad" hidden data-i18n="top.touchpad">Touchpad</button>
+    <button type="button" id="open-tv-remote" class="button quiet nav" data-icon="tv" hidden data-i18n="top.tv_remote">TV Remote</button>
+    <button type="button" id="open-options" class="button quiet nav" data-icon="settings" data-i18n="top.options">Options</button>
+  </div>
+</header>
+<main class="screen">
+  <section class="view" data-view="idle">
+    <section class="status-card" aria-live="polite">
+      <p id="kicker" class="kicker" data-i18n="common.connecting">Connecting</p>
+      <p id="headline" class="headline" data-i18n="room.connecting">Connecting to the room</p>
+      <p id="detail" class="detail"></p>
+      <p id="laptop-problem" class="message" role="status"></p>
+      <p id="message" class="message" role="status"></p>
+      <div id="actions" class="actions"></div>
+    </section>
+    <section class="link">
+      <p class="kicker" data-i18n="room.join_with_link">Join with a link</p>
+      <form id="link-form" class="link-form">
+        <label class="visually-hidden" for="link-input" data-i18n="room.link_placeholder">Zoom meeting ID, Meet code or link</label>
+        <input id="link-input" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="Zoom meeting ID, Meet code or link" data-i18n-placeholder="room.link_placeholder">
+        <button type="button" id="keyboard-toggle" class="button quiet keyboard-toggle" aria-label="Show keyboard" aria-pressed="false" data-icon="keyboard"></button>
+        <button type="submit" class="button primary" data-icon="video" data-i18n="room.join">Join</button>
+        <input id="passcode-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+               placeholder="Passcode, if the meeting has one" aria-label="Meeting passcode" hidden data-i18n-placeholder="room.passcode_placeholder" data-i18n-label="room.passcode_label">
+      </form>
+    </section>
+    <section class="schedule">
+      <!-- Get started (docs/quick-start.md): on a room's first run, the few things a single room may want, each with where it stands
+           now and each opening the screen that does it. setup.js draws it from /api/setup and hides it for good once the room has
+           joined its first call or someone hides it. -->
+      <div id="setup" class="setup" hidden>
+        <p class="kicker">Get started</p>
+        <p id="setup-lead" class="note setup-lead"></p>
+        <ul id="setup-list" class="setup-list"></ul>
+        <div class="setup-foot">
+          <button type="button" id="setup-hide" class="button quiet" data-icon="x-circle">Hide this list</button>
+          <p id="setup-message" class="message" role="status"></p>
+        </div>
+      </div>
+      <p class="kicker" data-i18n="schedule.today">Today</p>
+      <ul id="events" class="events"></ul>
+      <p id="calendar-note" class="note"></p>
+    </section>
+  </section>
+
+  <section class="view" data-view="booking">
+    <section id="booking-host" class="booking" aria-live="polite" hidden></section>
+  </section>
+
+  <section class="view" data-view="options">
+    <button type="button" id="back-from-options" class="button quiet back">Back</button>
+    <div class="menu">
+      <button type="button" id="open-camera-setup" class="button quiet menu-item" data-icon="move">Camera framing</button>
+      <button type="button" id="open-mic-options" class="button quiet menu-item" data-icon="mic">Mic level</button>
+      <button type="button" id="open-screensaver" class="button quiet menu-item" data-icon="monitor">Screensaver</button>
+      <button type="button" id="open-door-sign" class="button quiet menu-item" data-icon="door">Door sign</button>
+      <button type="button" id="open-tv-options" class="button quiet menu-item" data-icon="tv">TV</button>
+      <button type="button" id="open-settings" class="button quiet menu-item" data-icon="settings">Settings</button>
+    </div>
+    <section class="keyboard-section">
+      <p class="kicker">Keyboard</p>
+      <div class="picker" role="group" aria-label="Key click">
+        <button type="button" id="key-click-on" class="button quiet" aria-pressed="true" data-icon="volume">Key click on</button>
+        <button type="button" id="key-click-off" class="button quiet" aria-pressed="false" data-icon="volume-x">Key click off</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- Settings (spec 2026-10-29, section 3), behind the PIN: the pad, then the menu of pages; settings.js draws both. -->
+  <section class="view" data-view="settings-pin">
+    <button type="button" id="back-from-settings-pin" class="button quiet back">Back</button>
+    <section id="pin-host" class="pin-host" aria-label="Settings PIN"></section>
+  </section>
+
+  <section class="view" data-view="settings">
+    <div class="settings-head">
+      <button type="button" id="back-from-settings" class="button quiet back">Back</button>
+      <h2 id="settings-title" class="settings-title">Settings</h2>
+      <p id="settings-time" class="settings-time" aria-live="polite"></p>
+      <button type="button" id="settings-lock" class="button quiet" data-icon="lock">Lock</button>
+    </div>
+    <div id="settings-menu" class="menu settings-menu"></div>
+    <section id="settings-page" class="settings-page" aria-labelledby="settings-title" hidden></section>
+  </section>
+
+  <section class="view" data-view="camera">
+    <button type="button" id="back-from-camera" class="button quiet back">Back</button>
+    <section class="camera-section">
+      <p class="kicker">Camera</p>
+      <p id="camera-note" class="note"></p>
+      <div id="camera-panel" class="camera" hidden>
+        <p id="camera-status" class="note"></p>
+        <div id="camera-grid" class="camera-grid">
+          <!-- The live picture (spec 2026-11-01): only on the touch Pi the room lets see it (devices.js shows it); every other page keeps the controls alone. -->
+          <div id="camera-view" class="camera-view" hidden>
+            <div id="picture" class="picture" role="img" aria-label="Live picture from the camera">
+              <img id="picture-img" class="picture-img" alt="" draggable="false" hidden>
+              <div id="picture-words" class="picture-words">
+                <p id="picture-message"></p>
+                <button type="button" id="picture-retry" class="button quiet" hidden>Try again</button>
+              </div>
+            </div>
+          </div>
+          <div class="camera-controls">
+            <div class="camera-left">
+              <div id="arrow-pad" class="arrow-pad" role="group" aria-label="Pan and tilt">
+                <span></span>
+                <button type="button" class="button quiet pad" data-pan="0" data-tilt="1" aria-label="Tilt up">&#9650;</button>
+                <span></span>
+                <button type="button" class="button quiet pad" data-pan="-1" data-tilt="0" aria-label="Pan left">&#9664;</button>
+                <button type="button" id="camera-home" class="button quiet pad" aria-label="Home">&#8962;</button>
+                <button type="button" class="button quiet pad" data-pan="1" data-tilt="0" aria-label="Pan right">&#9654;</button>
+                <span></span>
+                <button type="button" class="button quiet pad" data-pan="0" data-tilt="-1" aria-label="Tilt down">&#9660;</button>
+                <span></span>
+              </div>
+              <div class="zoom-buttons">
+                <button type="button" id="zoom-out" class="button quiet" data-zoom="-25" data-icon="zoom-out">Zoom out</button>
+                <button type="button" id="zoom-in" class="button quiet" data-zoom="25" data-icon="zoom-in">Zoom in</button>
+              </div>
+            </div>
+            <div class="camera-right">
+              <!-- Frame people (spec 2026-11-01, section 5): on every device with these controls; it zooms and turns toward the faces it finds -->
+              <button type="button" id="frame-people" class="button quiet" data-icon="users">Frame people</button>
+              <p id="auto-framing-note" class="note" hidden></p>
+              <div id="preset-row" class="presets" hidden></div>
+              <button type="button" id="preset-save-mode" class="button quiet" aria-pressed="false" data-icon="save" hidden>Save</button>
+              <button type="button" id="setup-link" class="link-button" hidden>Set up</button>
+              <div id="camera-setup" class="setup" hidden>
+                <p class="note" id="setup-note">Set up once: find the camera's end stops, nudge it to the view you want, then save that as Home.</p>
+                <div class="setup-buttons">
+                  <button type="button" id="find-stops" class="button quiet" data-icon="locate">Find the stops</button>
+                  <button type="button" id="save-home" class="button primary" data-icon="home" disabled>Save as Home</button>
+                </div>
+                <!-- A camera that says where it points (the Rally): how far its picture may go each way. devices.js draws the words. -->
+                <div id="camera-limits" class="limit-buttons" role="group" aria-label="Limits" hidden>
+                  <button type="button" class="button quiet" data-edge="down" aria-pressed="false">Set lowest</button>
+                  <button type="button" class="button quiet" data-edge="up" aria-pressed="false">Set highest</button>
+                  <button type="button" class="button quiet" data-edge="left" aria-pressed="false">Set leftmost</button>
+                  <button type="button" class="button quiet" data-edge="right" aria-pressed="false">Set rightmost</button>
+                </div>
+                <!-- The picture settings the camera has (brightness, contrast, colour, sharpness, a bright window behind people, white
+                     balance), kept for the room: devices.js draws them from the status's camera.picture -->
+                <details id="camera-picture" class="picture-settings" hidden>
+                  <summary>Picture</summary>
+                  <div id="picture-controls" class="picture-settings-rows"></div>
+                  <button type="button" id="picture-reset" class="button quiet">Reset picture</button>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Mic level (spec 2026-10-29): the room microphone's level, 0 to 150 where 100 is the device's normal level; from Options, and from the meeting
+       screen's dock. The room keeps the level chosen here during every meeting (the devices service puts it back). devices.js draws it. -->
+  <section class="view" data-view="mic">
+    <button type="button" id="back-from-mic" class="button quiet back">Back</button>
+    <section class="mic-section">
+      <p class="kicker">Mic level</p>
+      <p id="mic-note" class="note"></p>
+      <div id="mic-panel" class="sound" hidden>
+        <p id="mic-device" class="device"></p>
+        <label class="visually-hidden" for="mic-slider">Mic level</label>
+        <input id="mic-slider" type="range" min="0" max="150" step="1" value="100">
+        <div class="sound-buttons">
+          <button type="button" id="mic-quieter" class="button quiet" data-icon="mic">Quieter</button>
+          <span id="mic-level" class="level" aria-live="polite"></span>
+          <button type="button" id="mic-louder" class="button quiet" data-icon="mic">Louder</button>
+        </div>
+        <p class="note mic-help">100 is the microphone's normal level. Turn it up when the people in the call cannot hear the room; the room keeps
+          it there in every meeting.</p>
+      </div>
+    </section>
+  </section>
+
+  <section class="view" data-view="screensaver">
+    <button type="button" id="back-from-screensaver" class="button quiet back">Back</button>
+    <section class="screen-section">
+      <p class="kicker">Screensaver</p>
+      <div id="screen-picker" class="picker" role="group" aria-label="Screensaver style"></div>
+    </section>
+  </section>
+
+  <section class="view" data-view="door-sign">
+    <button type="button" id="back-from-door-sign" class="button quiet back">Back</button>
+    <section class="door-section">
+      <p id="sign-picker-label" class="kicker">Door sign background</p>
+      <div id="sign-picker" class="picker" role="group" aria-labelledby="sign-picker-label"></div>
+      <!-- The room's own pictures (spec 2026-11-29 door sign photos), added under Settings, Door sign pictures: absent while it has none -->
+      <p id="own-picker-label" class="kicker" hidden>Your pictures</p>
+      <div id="own-picker" class="picker own-picker" role="group" aria-labelledby="own-picker-label" hidden></div>
+      <p id="scores-picker-label" class="kicker">Football scores</p>
+      <div id="scores-picker" class="picker" role="group" aria-labelledby="scores-picker-label"></div>
+    </section>
+  </section>
+
+  <section class="view" data-view="meeting">
+    <section class="meeting-hero" aria-label="The meeting" data-i18n-label="meeting.the_meeting_label">
+      <p class="kicker meeting-live"><span class="live-dot" aria-hidden="true"></span><span id="meeting-kicker"></span></p>
+      <p id="meeting-detail" class="detail"></p>
+      <p id="meeting-clock" class="meeting-clock"></p>
+      <ul id="meeting-facts" class="meeting-facts"></ul>
+      <p id="meeting-notice" class="notice"></p>
+      <p id="meeting-message" class="message" role="status"></p>
+      <div id="meeting-leave" class="actions meeting-leave"></div>
+    </section>
+    <div class="meeting-main">
+      <section id="meeting-dialog" class="dialog-card" hidden>
+        <div class="dialog-words">
+          <p id="dialog-title" class="kicker"></p>
+          <p id="dialog-text" class="detail"></p>
+          <p id="dialog-message" class="message" role="status"></p>
+        </div>
+        <div id="dialog-actions" class="actions"></div>
+      </section>
+      <div id="meeting-actions" class="actions meeting-actions"></div>
+      <div id="meeting-secondary" class="actions meeting-secondary"></div>
+      <!-- The camera's quick controls in a call (Ben, 2026-11-09): Frame people and the saved presets, the arrows with Home in their middle,
+           and the zoom: the Camera screen's own commands (devices.js). Not drawn without a camera, while the laptop has it, or under Meet's box. -->
+      <section id="meeting-camera" class="meeting-camera" aria-label="Camera" hidden>
+        <div class="meeting-camera-views">
+          <div id="meeting-views" class="meeting-views">
+            <button type="button" id="meeting-frame-people" class="button quiet" data-icon="users" data-i18n="camera.frame_people">Frame people</button>
+            <!-- Tracking (Auto framing's, in a room with the AI HAT and a Rally): on or off for this call -->
+            <button type="button" id="meeting-tracking" class="button quiet" data-icon="users" aria-pressed="false" hidden data-i18n="camera.tracking_off">Tracking off</button>
+          </div>
+          <p id="meeting-camera-note" class="note"></p>
+        </div>
+        <div class="arrow-pad meeting-pad" role="group" aria-label="Pan and tilt">
+          <span></span>
+          <button type="button" class="button quiet pad" data-pan="0" data-tilt="1" aria-label="Tilt up">&#9650;</button>
+          <span></span>
+          <button type="button" class="button quiet pad" data-pan="-1" data-tilt="0" aria-label="Pan left">&#9664;</button>
+          <button type="button" id="meeting-camera-home" class="button quiet pad" aria-label="Home">&#8962;</button>
+          <button type="button" class="button quiet pad" data-pan="1" data-tilt="0" aria-label="Pan right">&#9654;</button>
+          <span></span>
+          <button type="button" class="button quiet pad" data-pan="0" data-tilt="-1" aria-label="Tilt down">&#9660;</button>
+          <span></span>
+        </div>
+        <div class="meeting-zoom">
+          <button type="button" class="button quiet" data-zoom="25" data-icon="zoom-in" aria-label="Zoom in"></button>
+          <button type="button" class="button quiet" data-zoom="-25" data-icon="zoom-out" aria-label="Zoom out"></button>
+        </div>
+      </section>
+      <div class="meeting-dock">
+        <section class="sound-section">
+          <p class="kicker" data-i18n="meeting.sound">Sound</p>
+          <p id="sound-note" class="note"></p>
+          <div id="sound-panel" class="sound" hidden>
+            <p id="sound-device" class="device"></p>
+            <label class="visually-hidden" for="volume-slider">Volume</label>
+            <input id="volume-slider" type="range" min="0" max="100" step="1" value="0">
+            <div class="sound-buttons">
+              <button type="button" id="quieter" class="button quiet" data-icon="volume" data-i18n="meeting.quieter">Quieter</button>
+              <span id="volume-level" class="level" aria-live="polite"></span>
+              <button type="button" id="louder" class="button quiet" data-icon="volume" data-i18n="meeting.louder">Louder</button>
+              <button type="button" id="speaker-mute" class="button quiet" aria-pressed="false" data-icon="volume" data-i18n="meeting.mute_speaker">Mute speaker</button>
+            </div>
+          </div>
+        </section>
+        <!-- Mic level (spec 2026-10-29): its own screen, as the camera's: the dock has no height to spare at the table's 1280 by 800 -->
+        <button type="button" id="open-mic" class="button quiet menu-item" data-icon="mic" aria-label="Mic level" data-i18n="meeting.mic" data-i18n-label="meeting.mic_level">Mic</button>
+        <div class="menu">
+          <button type="button" id="open-camera-live" class="button quiet menu-item" data-icon="move" data-i18n="meeting.camera">Camera</button>
+          <button type="button" id="open-upcoming" class="button quiet menu-item" data-icon="calendar" data-i18n="meeting.upcoming">Upcoming meetings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Meeting notes (spec 2026-11-30 AI in the room, section 9, phase 2): before anyone starts, the card says where the sound and the
+       words go and how long the notes are kept; then Pause and the two Stops, and the code to the notes page for the room's table screen
+       over HTTPS only. notes.js draws it from /api/notes. -->
+  <section class="view" data-view="notes">
+    <button type="button" id="back-from-notes" class="button quiet back" data-i18n="common.back">Back</button>
+    <section class="notes-box" aria-live="polite">
+      <div class="notes-words">
+        <p id="notes-kicker" class="kicker"></p>
+        <p id="notes-headline" class="headline"></p>
+        <ul id="notes-lines" class="notes-lines"></ul>
+        <label id="notes-mail" class="notes-mail" hidden><input type="checkbox" id="notes-mail-tick"><span id="notes-mail-words"></span></label>
+        <label id="notes-send" class="notes-mail notes-send" hidden><input type="checkbox" id="notes-send-tick"><span id="notes-send-words"></span></label>
+        <p id="notes-message" class="message" role="status"></p>
+        <div id="notes-actions" class="actions"></div>
+      </div>
+      <figure id="notes-code" class="notes-code" hidden>
+        <canvas id="notes-qr" width="1" height="1" role="img" aria-label="QR code of the notes page" data-i18n-label="notes.qr_label"></canvas>
+        <figcaption><span data-i18n="notes.scan">Scan it to read the notes when the meeting is over</span><span id="notes-link" class="notes-link"></span></figcaption>
+      </figure>
+    </section>
+  </section>
+
+  <!-- Report a problem (spec 2026-12-08, section 3.8): what is wrong, a note, Send, and the answer; report.js draws the steps. -->
+  <section class="view" data-view="report">
+    <button type="button" id="back-from-report" class="button quiet back" data-i18n="common.back">Back</button>
+    <section class="report-box" aria-live="polite">
+      <p id="report-kicker" class="kicker"></p>
+      <p id="report-headline" class="headline"></p>
+      <div id="report-grid" class="report-grid" role="group"></div>
+      <form id="report-note-form" class="report-note-form" hidden>
+        <label class="visually-hidden" for="report-note" data-i18n="report.note_label">A note for IT</label>
+        <input id="report-note" type="text" autocomplete="off" spellcheck="false" data-keyboard="report"
+               placeholder="A few words for IT, if you like" data-i18n-placeholder="report.note_placeholder">
+      </form>
+      <div id="report-words" class="report-words" hidden>
+        <p data-i18n="report.sent_with">Sent with it: the room's name, place and address on the network, its software, what it is doing now, its table screen and door signs, and the problems it has noted.</p>
+        <p data-i18n="report.never">Never a picture or a sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error.</p>
+      </div>
+      <p id="report-message" class="message report-message" role="status"></p>
+      <div id="report-actions" class="actions"></div>
+    </section>
+  </section>
+
+  <section class="view" data-view="upcoming">
+    <button type="button" id="back-from-upcoming" class="button quiet back" data-i18n="common.back">Back</button>
+    <section class="upcoming-box">
+      <p class="kicker" data-i18n="meeting.upcoming">Upcoming meetings</p>
+      <ul id="upcoming-list" class="events"></ul>
+      <p id="upcoming-empty" class="note" hidden data-i18n="meeting.no_more_today">No more meetings today</p>
+    </section>
+  </section>
+
+  <!-- Magnify (Ben, 2026-11-22): the TV's picture made larger, to read a shared screen from the far end of the table. The pad is the whole of
+       the TV's picture and the box in it the part the TV shows now: a finger moves the box, two fingers pinch it smaller or larger, and the
+       buttons step the zoom. magnify.js draws it from the meeting's model (controls.magnify) and sends what the fingers do. -->
+  <section class="view" data-view="magnify">
+    <button type="button" id="back-from-magnify" class="button quiet back">Back</button>
+    <section class="magnify-box">
+      <p class="kicker">Magnify the TV</p>
+      <div class="magnify-grid">
+        <div id="magnify-pad" class="magnify-pad" role="group" aria-label="The TV's picture. Drag to move around it, pinch to zoom">
+          <div id="magnify-window" class="magnify-window" aria-hidden="true"></div>
+        </div>
+        <div class="magnify-side">
+          <p id="magnify-level" class="magnify-level" aria-live="polite"></p>
+          <div class="magnify-steps">
+            <button type="button" id="magnify-out" class="button quiet" data-icon="zoom-out">Smaller</button>
+            <button type="button" id="magnify-in" class="button quiet" data-icon="zoom-in">Larger</button>
+          </div>
+          <div id="magnify-presets" class="picker magnify-presets" role="group" aria-label="Zoom"></div>
+          <button type="button" id="magnify-reset" class="button quiet" data-icon="monitor">Whole picture</button>
+          <p class="note">The box is the part of the picture the TV shows. Drag it to move around, or pinch to make it smaller or larger.</p>
+          <p id="magnify-message" class="message" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- The meeting screen's sub-screens (spec 2026-10-13, section 6.1). Each has its way back and returns to the meeting screen on its own after two idle
+       minutes; app.js draws what is in them. The heading and Back stay where they are while a list scrolls inside its box. -->
+  <section class="view" data-view="participants">
+    <button type="button" id="back-from-participants" class="button quiet back" data-i18n="common.back">Back</button>
+    <section class="list-box">
+      <p class="kicker" data-i18n="meeting.participants">Participants</p>
+      <div class="list-scroll">
+        <p id="participants-empty" class="note" hidden data-i18n="meeting.reading_list">Reading the list from Meet</p>
+        <ul id="participant-list" class="participants"></ul>
+        <p id="waiting-kicker" class="kicker" hidden data-i18n="meeting.waiting_room">Waiting room</p>
+        <ul id="waiting-list" class="participants"></ul>
+      </div>
+      <p id="participants-message" class="message" role="status"></p>
+    </section>
+  </section>
+
+  <section class="view" data-view="chat">
+    <button type="button" id="back-from-chat" class="button quiet back" data-i18n="common.back">Back</button>
+    <section class="list-box">
+      <p class="kicker" data-i18n="meeting.chat">Chat</p>
+      <ul id="chat-list" class="chat"></ul>
+      <p id="chat-empty" class="note" hidden data-i18n="meeting.no_messages">No messages yet</p>
+      <form id="chat-form" class="chat-form" hidden>
+        <label class="visually-hidden" for="chat-input">Message</label>
+        <input id="chat-input" type="text" data-keyboard="chat" maxlength="500" autocomplete="off" spellcheck="true" placeholder="Message to everyone" data-i18n-placeholder="meeting.message_placeholder">
+        <button type="submit" id="chat-send" class="button primary" data-icon="message" data-i18n="meeting.send">Send</button>
+      </form>
+      <p id="chat-message" class="message" role="status"></p>
+    </section>
+  </section>
+
+  <section class="view" data-view="host">
+    <button type="button" id="back-from-host" class="button quiet back" data-i18n="common.back">Back</button>
+    <section class="list-box">
+      <p class="kicker" data-i18n="meeting.host_controls">Host controls</p>
+      <div id="host-actions" class="actions host-actions"></div>
+      <p id="host-switches-kicker" class="kicker" hidden data-i18n="meeting.host_settings">Meeting settings</p>
+      <div id="host-switches" class="actions host-switches"></div>
+      <p id="host-message" class="message" role="status"></p>
+    </section>
+  </section>
+
+  <section class="view" data-view="tv">
+    <div class="tv-head">
+      <button type="button" id="back-from-tv" class="button quiet back">Back</button>
+      <div id="tv-status" class="tv-status">
+        <p class="tv-line"><span id="tv-facts" class="tv-facts"></span><button type="button" id="tv-turn-on" class="button quiet tv-turn-on" data-icon="power" hidden>Turn on</button></p>
+        <p id="tv-words" class="tv-words" role="status" hidden></p>
+      </div>
+      <button type="button" id="tv-change" class="button quiet tv-forget-head" data-icon="locate" hidden>Change TV</button>
+      <button type="button" id="tv-forget-head" class="button quiet tv-forget-head" data-icon="x-circle" hidden>Forget TV</button>
+    </div>
+
+    <div id="tv-remote" class="tv-remote" hidden>
+      <div id="tv-keys" class="tv-keys">
+        <button type="button" id="tv-power" class="button quiet" data-tv="power:toggle" data-icon="power">Power</button>
+        <button type="button" id="tv-input" class="button quiet" data-tv="input:menu" data-icon="monitor" aria-expanded="false" aria-controls="tv-inputs">Input</button>
+        <button type="button" class="button quiet" data-tv="key:HOME" data-icon="home">Home</button>
+        <button type="button" class="button quiet" data-tv="key:MENU" data-icon="menu">Menu</button>
+        <span class="tv-spacer"></span>
+        <div class="tv-group" role="group" aria-label="Volume">
+          <span class="tv-label">Volume</span>
+          <button type="button" class="button quiet tv-key" data-tv="volume_down" aria-label="Volume down"><span class="tv-sign">&minus;</span></button>
+          <span id="tv-level" class="tv-level" aria-live="polite">&ndash;</span>
+          <button type="button" class="button quiet tv-key" data-tv="volume_up" aria-label="Volume up"><span class="tv-sign">+</span></button>
+          <button type="button" id="tv-mute" class="button quiet" data-tv="mute" data-icon="volume" aria-pressed="false">Mute</button>
+        </div>
+        <div class="tv-group" role="group" aria-label="Channel">
+          <span class="tv-label">Channel</span>
+          <button type="button" class="button quiet tv-key" data-tv="channel_up" data-icon="up" aria-label="Channel up"></button>
+          <button type="button" class="button quiet tv-key" data-tv="channel_down" data-icon="down" aria-label="Channel down"></button>
+        </div>
+      </div>
+
+      <div id="tv-inputs" class="tv-inputs" role="group" aria-label="Inputs" hidden>
+        <span class="tv-label">Input</span>
+        <div id="tv-input-list" class="tv-input-list"></div>
+        <span class="tv-spacer"></span>
+        <button type="button" id="tv-inputs-close" class="button quiet" data-icon="exit">Close</button>
+      </div>
+
+      <div id="tv-middle" class="tv-middle">
+        <div class="tv-left">
+          <div id="tv-dpad" class="tv-dpad" role="group" aria-label="Arrows and OK" data-mode="keys">
+            <svg class="tv-disc" viewBox="-150 -150 300 300" focusable="false">
+              <path class="tv-sector" data-tv="key:UP" role="button" tabindex="0" aria-label="Up" d="M -104.65 -104.65 A 148 148 0 0 1 104.65 -104.65 L 43.84 -43.84 A 62 62 0 0 0 -43.84 -43.84 Z"/>
+              <path class="tv-sector" data-tv="key:RIGHT" role="button" tabindex="0" aria-label="Right" d="M 104.65 -104.65 A 148 148 0 0 1 104.65 104.65 L 43.84 43.84 A 62 62 0 0 0 43.84 -43.84 Z"/>
+              <path class="tv-sector" data-tv="key:DOWN" role="button" tabindex="0" aria-label="Down" d="M 104.65 104.65 A 148 148 0 0 1 -104.65 104.65 L -43.84 43.84 A 62 62 0 0 0 43.84 43.84 Z"/>
+              <path class="tv-sector" data-tv="key:LEFT" role="button" tabindex="0" aria-label="Left" d="M -104.65 104.65 A 148 148 0 0 1 -104.65 -104.65 L -43.84 -43.84 A 62 62 0 0 0 -43.84 43.84 Z"/>
+              <circle class="tv-ring" r="70"/>
+              <use class="tv-mark" href="#icon-up" x="-17" y="-122" width="34" height="34"/>
+              <use class="tv-mark" href="#icon-right" x="88" y="-17" width="34" height="34"/>
+              <use class="tv-mark" href="#icon-down" x="-17" y="88" width="34" height="34"/>
+              <use class="tv-mark" href="#icon-left" x="-122" y="-17" width="34" height="34"/>
+              <text class="tv-glyph" x="0" y="-105" text-anchor="middle" dominant-baseline="central">&#9650;</text>
+              <text class="tv-glyph" x="105" y="0" text-anchor="middle" dominant-baseline="central">&#9654;</text>
+              <text class="tv-glyph" x="0" y="105" text-anchor="middle" dominant-baseline="central">&#9660;</text>
+              <text class="tv-glyph" x="-105" y="0" text-anchor="middle" dominant-baseline="central">&#9664;</text>
+            </svg>
+            <button type="button" class="tv-ok" data-tv="key:ENTER">OK</button>
+          </div>
+          <div class="tv-nav" role="group" aria-label="Back, exit, info and guide">
+            <button type="button" class="button quiet" data-tv="key:BACK" data-icon="return">Back</button>
+            <button type="button" class="button quiet" data-tv="key:EXIT" data-icon="exit">Exit</button>
+            <button type="button" class="button quiet" data-tv="key:INFO" data-icon="info">Info</button>
+            <button type="button" class="button quiet" data-tv="key:GUIDE" data-icon="list">Guide</button>
+          </div>
+        </div>
+        <div class="tv-right">
+          <div class="tv-numbers" role="group" aria-label="Numbers">
+            <button type="button" class="button quiet" data-tv="digit:1">1</button>
+            <button type="button" class="button quiet" data-tv="digit:2">2</button>
+            <button type="button" class="button quiet" data-tv="digit:3">3</button>
+            <button type="button" class="button quiet" data-tv="digit:4">4</button>
+            <button type="button" class="button quiet" data-tv="digit:5">5</button>
+            <button type="button" class="button quiet" data-tv="digit:6">6</button>
+            <button type="button" class="button quiet" data-tv="digit:7">7</button>
+            <button type="button" class="button quiet" data-tv="digit:8">8</button>
+            <button type="button" class="button quiet" data-tv="digit:9">9</button>
+            <button type="button" class="button quiet" data-tv="key:DASH" aria-label="Dash">&ndash;</button>
+            <button type="button" class="button quiet" data-tv="digit:0">0</button>
+            <button type="button" class="button quiet tv-go" data-tv="key:ENTER">Go</button>
+          </div>
+          <div class="tv-play">
+            <div class="tv-transport" role="group" aria-label="Playback">
+              <button type="button" class="button quiet tv-key" data-tv="key:REWIND" data-icon="rewind" aria-label="Rewind"></button>
+              <button type="button" class="button quiet tv-key" data-tv="key:PLAY" data-icon="play" aria-label="Play"></button>
+              <button type="button" class="button quiet tv-key" data-tv="key:PAUSE" data-icon="pause" aria-label="Pause"></button>
+              <button type="button" class="button quiet tv-key" data-tv="key:STOP" data-icon="stop" aria-label="Stop"></button>
+              <button type="button" class="button quiet tv-key" data-tv="key:FASTFORWARD" data-icon="fast-forward" aria-label="Fast forward"></button>
+            </div>
+            <div class="tv-colours" role="group" aria-label="Colour keys">
+              <button type="button" class="button quiet tv-colour red" data-tv="key:RED" aria-label="Red"><i></i></button>
+              <button type="button" class="button quiet tv-colour green" data-tv="key:GREEN" aria-label="Green"><i></i></button>
+              <button type="button" class="button quiet tv-colour yellow" data-tv="key:YELLOW" aria-label="Yellow"><i></i></button>
+              <button type="button" class="button quiet tv-colour blue" data-tv="key:BLUE" aria-label="Blue"><i></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tv-trackpad" class="tv-trackpad" role="group" aria-label="Trackpad" data-target="tv" hidden>   <!-- the disc's place while a pointer mode is on (spec 5.2) -->
+        <p id="tv-trackpad-lead" class="tv-lead"></p>
+        <p id="tv-trackpad-how" class="tv-how"></p>
+      </div>
+    </div>
+
+    <section id="tv-not-set-up" class="tv-card" hidden>
+      <h2>No TV is set up for this room</h2>
+      <p>Find this room's TV on the network, then connect to it.</p>
+      <div class="tv-card-actions">
+        <button type="button" id="tv-find-unset" class="button quiet tv-find" data-icon="locate">Find TVs</button>
+      </div>
+      <div class="tv-found" hidden>
+        <p class="tv-found-label"></p>
+        <ul class="tv-found-list"></ul>
+      </div>
+      <p class="tv-hint">Tap Connect to save your selection, then accept the request on the TV with its own remote.</p>
+    </section>
+
+    <section id="tv-pairing" class="tv-card" hidden>
+      <h2>Pair the TV</h2>
+      <p id="tv-pairing-text"></p>
+      <form id="tv-code" class="tv-settings-form tv-code" hidden>   <!-- for a TV that is paired by a code it shows; moved into the card that is up (remote.js) -->
+        <label><span id="tv-code-label">Code on the TV</span><input id="tv-code-input" type="text" data-keyboard="code" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <button type="submit" id="tv-code-send" class="button primary">Send code</button>
+        <p id="tv-code-result" role="status"></p>
+      </form>
+      <div class="tv-card-actions">
+        <button type="button" id="tv-pair" class="button primary" data-icon="tv">Pair</button>
+        <button type="button" id="tv-find" class="button quiet tv-find" data-icon="locate">Find TVs</button>
+        <button type="button" id="tv-pair-cancel" class="button quiet" data-icon="x-circle" hidden>Cancel</button>
+      </div>
+      <div class="tv-found" hidden>
+        <p class="tv-found-label"></p>
+        <ul class="tv-found-list"></ul>
+      </div>
+      <p class="tv-hint">To use a different TV, tap Find TVs and Connect beside its name.</p>
+    </section>
+
+    <section id="tv-choose" class="tv-card" hidden>
+      <h2>Choose the room's TV</h2>
+      <div class="tv-card-actions">
+        <button type="button" class="button quiet tv-find" data-icon="locate">Find TVs</button>
+        <button type="button" id="tv-choose-done" class="button quiet">Done</button>
+      </div>
+      <details id="tv-connection-settings" class="tv-connection">
+        <summary>Connection settings</summary>
+        <form id="tv-settings-form" class="tv-settings-form">
+          <label>TV MAC address<input id="tv-settings-mac" type="text" data-keyboard="mac" autocomplete="off" spellcheck="false" placeholder="AA:BB:CC:DD:EE:FF"></label>
+          <label>Room Pi input<select id="tv-settings-input"><option value="HDMI_1">HDMI 1</option><option value="HDMI_2">HDMI 2</option><option value="HDMI_3">HDMI 3</option><option value="HDMI_4">HDMI 4</option></select></label>
+          <label>Laptop input<select id="tv-settings-laptop"><option value="">Not set</option><option value="HDMI_1">HDMI 1</option><option value="HDMI_2">HDMI 2</option><option value="HDMI_3">HDMI 3</option><option value="HDMI_4">HDMI 4</option></select></label>
+          <button type="submit" id="tv-settings-save" class="button quiet">Save connection</button>
+          <p id="tv-settings-result" role="status"></p>
+        </form>
+        <p class="tv-hint">The MAC address lets the table wake the TV. Leave it blank if unknown.</p>
+      </details>
+      <div class="tv-found" hidden>
+        <p class="tv-found-label"></p>
+        <ul class="tv-found-list"></ul>
+      </div>
+    </section>
+
+    <section id="tv-refused" class="tv-card" hidden>
+      <h2>Pair the TV again</h2>
+      <p id="tv-refused-text">The TV no longer accepts this table: Forget TV, then Pair.</p>
+      <p id="tv-refused-more">The TV shows a new request when you tap Pair. Accept it with the TV's own remote.</p>
+      <div class="tv-card-actions">
+        <button type="button" id="tv-forget" class="button quiet" data-icon="x-circle">Forget TV</button>
+        <button type="button" id="tv-refused-pair" class="button primary" data-icon="tv">Pair</button>
+        <button type="button" id="tv-refused-cancel" class="button quiet" data-icon="x-circle" hidden>Cancel</button>
+      </div>
+    </section>
+
+    <div id="tv-modes" class="tv-modes" role="group" aria-label="Pointer modes">   <!-- under the cards too, with Full-screen touchpad alone (remote.js) -->
+      <button type="button" id="tv-pointer" class="button quiet" aria-pressed="false" data-icon="pointer">Pointer</button>
+      <button type="button" id="tv-pi-mouse" class="button quiet" aria-pressed="false" data-icon="monitor">Room Pi mouse</button>
+      <button type="button" id="tv-fullscreen" class="button quiet" data-icon="touchpad">Full-screen touchpad</button>
+    </div>
+  </section>
+</main>
+<div id="touchpad" class="touchpad" role="dialog" aria-modal="true" aria-label="Full-screen touchpad" hidden>
+  <div class="touchpad-strip">
+    <p class="touchpad-name"><span id="touchpad-title" class="touchpad-title"></span><small id="touchpad-sub" class="touchpad-sub"></small></p>
+    <p id="touchpad-link" class="touchpad-link" role="status" hidden>Reconnecting&hellip;</p>
+    <div id="touchpad-target" class="touchpad-switch" role="group" aria-label="Target">
+      <button type="button" id="touchpad-tv" class="button" aria-pressed="false" data-icon="tv">TV</button>
+      <button type="button" id="touchpad-pi" class="button" aria-pressed="true" data-icon="monitor">Room Pi</button>
+    </div>
+    <button type="button" id="touchpad-keys" class="button touchpad-keys" data-icon="keyboard" aria-pressed="false" hidden>Type on the TV</button>
+    <button type="button" id="touchpad-cancel" class="button touchpad-cancel" hidden>Cancel</button>
+    <button type="button" id="touchpad-done" class="button" data-icon="check">Done</button>
+  </div>
+  <div id="touchpad-surface" class="touchpad-surface"><p id="touchpad-how" class="touchpad-how"></p></div>
+</div>
+<div id="keyboard" class="keyboard" role="group" aria-label="On-screen keyboard" hidden></div>
+<script src="/static/i18n.js"></script>
+<script src="/static/booking.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/devices.js"></script>
+<script src="/static/keyboard.js"></script>
+<script src="/static/touchpad.js"></script>
+<script src="/static/magnify.js"></script>
+<script src="/static/notes.js"></script>
+<script src="/static/report.js"></script>
+<script src="/static/remote.js"></script>
+<script src="/static/settings.js"></script>
+<script src="/static/settings-form.js"></script>
+<script src="/static/settings-pages.js"></script>
+<script src="/static/settings-tools.js"></script>
+<script src="/static/settings-software.js"></script>
+<script src="/static/settings-devices.js"></script>
+<script src="/static/settings-network.js"></script>
+<script src="/static/settings-pictures.js"></script>
+<script src="/static/setup.js"></script>
+</body>
+</html>

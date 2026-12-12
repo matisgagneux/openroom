@@ -1,0 +1,30 @@
+Package: openroom
+Version: @VERSION@
+Architecture: all
+Section: video
+Priority: optional
+Maintainer: OpenRoom Team <matisgagneux@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: bash,
+         python3 (>= 3.11),
+         python3-venv,
+         python3-dev,
+         gcc,
+         libc6-dev,
+         git,
+         curl,
+         ca-certificates
+Homepage: https://github.com/matisgagneux/openroom
+Description: Installer for an OpenRoom conference room computer
+ OpenRoom makes a Raspberry Pi 4 or 5 (or a PC) behind a meeting room's TV
+ join Zoom and Google Meet calls, controlled from a page on the local
+ network.
+ .
+ This package is the room computer's installer and the command that runs
+ it, openroom-setup. It is not the room's software: openroom-setup downloads
+ that into release folders under /opt/openroom, where the room's own
+ Settings page updates it and rolls it back. Installing or upgrading this
+ package starts nothing and changes no room; removing it removes the
+ room's software and keeps its settings; purging it removes those too.
+ .
+ After installing it, run: sudo openroom-setup

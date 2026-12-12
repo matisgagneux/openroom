@@ -1,4 +1,12 @@
 OpenRoom
 Copyright 2026 The OpenRoom contributors
 
+This product is a modified version of Croom (https://github.com/amirhmoradi/croom.to),
+Copyright 2022 Peter Mansour and the Croom contributors,
+licensed under the Apache License, Version 2.0.
+
+Changes made in OpenRoom: the product, its packages, commands, paths, settings and
+logo were renamed; the website folder was removed; further changes are listed in the
+repository's history (https://github.com/matisgagneux/openroom).
+
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).

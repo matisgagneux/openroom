@@ -1,0 +1,79 @@
+plugins {
+    id "com.android.application"
+    // The release's bill of materials (docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md): a build tool only,
+    // nothing of it is in the APK. .github/workflows/door-sign.yml runs its task.
+    id "org.cyclonedx.bom" version "3.6.1"
+}
+
+// The release key (README, "Releases and the signing key"): from keystore.properties beside settings.gradle, or from the
+// environment. Never in the repository. Without it a release build is left unsigned; debug builds use the debug key as always.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def signing = { String key, String variable -> keystoreProperties.getProperty(key) ?: System.getenv(variable) }
+def releaseStore = signing("storeFile", "DOOR_SIGN_KEYSTORE")
+
+android {
+    namespace "io.github.matisgagneux.openroom.doorsign"
+    compileSdk 34
+    ndkVersion "26.3.11579264"
+
+    defaultConfig {
+        applicationId "io.github.matisgagneux.openroom.doorsign"
+        minSdk 26
+        targetSdk 34
+        // Each release is a GitHub release door-sign-<versionCode> with the signed APK as app-release.apk: raise it for every one
+        versionCode 5
+        versionName "5.0"
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a"
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (releaseStore) {
+                storeFile rootProject.file(releaseStore)
+                storePassword signing("storePassword", "DOOR_SIGN_KEYSTORE_PASSWORD")
+                keyAlias signing("keyAlias", "DOOR_SIGN_KEY_ALIAS")
+                keyPassword signing("keyPassword", "DOOR_SIGN_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (releaseStore) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+            version "3.22.1"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // The people model's runtime (spec 2026-11-22): the app's only library. The model itself is src/main/assets/people.tflite
+    implementation "org.tensorflow:tensorflow-lite:2.17.0"
+    testImplementation "junit:junit:4.13.2"
+    // Android's org.json is a stub in unit tests on the JVM: the same API from Maven
+    testImplementation "org.json:json:20231013"
+}
+
+// What the release APK carries: the release variant's runtime libraries, not the tests' or the build's
+tasks.named("cyclonedxDirectBom") {
+    includeConfigs = ["releaseRuntimeClasspath"]
+}

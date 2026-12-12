@@ -1,0 +1,8 @@
+[Unit]
+Description=Nightly backup of the OpenRoom dashboard database
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=__BIN_DIR__/openroom-dashboard-backup __INSTALL_DIR__/deploy/dashboard __BACKUP_DIR__

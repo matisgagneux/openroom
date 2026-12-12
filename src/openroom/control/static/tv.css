@@ -1,0 +1,155 @@
+/* OpenRoom TV: what the room's TV shows between meetings. */
+@font-face { font-family: "Lexend"; src: url("/static/fonts/lexend-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Lexend"; src: url("/static/fonts/lexend-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --navy-900: #001636;
+  --navy-800: #16244F;
+  --periwinkle-300: #BDCEFF;
+  --free: #1FA971;
+  --soon: #E8A013;
+  --busy: #FF8A80;
+  --gutter: clamp(32px, 4vw, 72px);
+  --font: "Lexend", "Segoe UI", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  cursor: none;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+  color: #fff;
+  font-family: var(--font);
+  font-size: clamp(18px, 1.6vw, 28px);
+  line-height: 1.4;
+}
+
+.tv {
+  min-height: 100%;
+  padding: var(--gutter);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+}
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.logo { width: clamp(120px, 10vw, 200px); height: auto; display: block; }
+.when { display: flex; flex-direction: column; align-items: flex-end; }
+.date { margin: 6px 0 0; font-size: clamp(1rem, 1.6vw, 1.6rem); white-space: nowrap; opacity: 0.85; }
+.clock {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 6rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status { align-self: center; }
+.room { margin: 0 0 8px; font-size: clamp(1.4rem, 2.4vw, 2.6rem); font-weight: 600; opacity: 0.92; overflow-wrap: anywhere; }
+.kicker {
+  margin: 0 0 10px;
+  font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.headline {
+  margin: 0;
+  font-size: clamp(2.6rem, 7.5vw, 8rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+  overflow-wrap: anywhere;
+}
+.headline.long { font-size: clamp(1.8rem, 4.8vw, 5rem); max-width: 26ch; }
+.detail { margin: 16px 0 0; font-size: clamp(1.2rem, 2.2vw, 2.2rem); max-width: 44ch; opacity: 0.92; overflow-wrap: anywhere; }
+.detail:empty { display: none; }
+.hint { margin: 0; font-size: clamp(1rem, 1.6vw, 1.6rem); color: var(--periwinkle-300); }
+
+/* The status colours the kicker, not the whole screen: a TV is big and bright enough. */
+body[data-state="free"] .kicker { color: var(--free); }
+body[data-state="soon"] .kicker { color: var(--soon); }
+body[data-state="occupied"] .kicker { color: var(--busy); }
+body[data-state="offline"] .kicker, body[data-state="loading"] .kicker { color: var(--periwinkle-300); }
+
+/* Quiet: the name and the status, nothing that moves. */
+body[data-style="quiet"] .clock, body[data-style="quiet"] .date, body[data-style="quiet"] .detail, body[data-style="quiet"] .hint { display: none; }
+
+/* Brand: the logo alone. */
+body[data-style="brand"] .top, body[data-style="brand"] .status, body[data-style="brand"] .hint { display: none; }
+.brand-logo { position: fixed; left: 50%; top: 50%; width: min(48vw, 900px); height: auto; transform: translate(-50%, -50%); }
+
+/* Bounce: the logo drifts across a black screen and takes a new brand colour at every edge. */
+body[data-style="bounce"] .top, body[data-style="bounce"] .status, body[data-style="bounce"] .hint { display: none; }
+body[data-style="bounce"] { background: #000; }
+.bounce-logo { position: fixed; left: 0; top: 0; width: min(320px, 60vw); color: #1B52E5; will-change: transform; }  /* never wider than the window, or it would strobe at the edges */
+.bounce-logo svg { width: 100%; height: auto; display: block; }
+
+/* A room's first run: where the room page is, in type a person reads from across the room, in place of the status and the hint,
+   whatever the idle style. The address never runs off the screen: it breaks, and steps down when it is a long one (tv.js). */
+.first-run { align-self: center; grid-row: 2 / 4; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--gutter); }
+.first-run[hidden] { display: none; }
+.first-run-words { min-width: 0; }
+/* The address as a QR code, beside the words: dark on white with its quiet zone, whatever the page's colours, each module a whole
+   number of the canvas's own pixels and scaled without smoothing. */
+.first-run-scan { margin: 0; text-align: center; }
+.first-run-scan[hidden] { display: none; }
+.first-run-scan canvas { display: block; width: min(36vh, 22vw); height: min(36vh, 22vw); border-radius: 0.5em; background: #fff; image-rendering: pixelated; }
+.first-run-scan figcaption { margin-top: 0.7em; font-size: clamp(0.9rem, 1.4vw, 1.4rem); color: var(--periwinkle-300); }
+@media (max-width: 700px) {
+  /* A window too narrow for both (never a TV): the code goes under the words */
+  .first-run { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .first-run-scan { justify-self: start; }
+}
+body[data-first-run="on"] .status, body[data-first-run="on"] > .tv > .hint,
+body[data-first-run="on"] .brand-logo, body[data-first-run="on"] .bounce-logo { display: none; }
+body[data-first-run="on"] .top { display: flex; }
+body[data-first-run="on"] .clock, body[data-first-run="on"] .date { display: block; }
+body[data-first-run="on"] { background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%); }
+body[data-first-run="on"] .first-run .kicker { color: var(--periwinkle-300); }   /* not the status's colour: this is not one */
+.first-run-lead { margin: 0; font-size: clamp(1.2rem, 2.2vw, 2.2rem); opacity: 0.92; }
+.first-run-url {
+  margin: 0.15em 0 0;
+  font-size: clamp(2rem, 5.6vw, 6.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;   /* an address is read as one line: tv.js steps its type down until it is one */
+}
+.first-run-url.none { font-size: clamp(1.4rem, 3vw, 3.2rem); font-weight: 400; max-width: 30ch; white-space: normal; }
+.first-run-url .scheme, .first-run-name .scheme { opacity: 0.55; font-weight: 400; }
+.first-run-name { margin: 0.5em 0 0; font-size: clamp(1.2rem, 2.6vw, 2.8rem); white-space: nowrap; }
+/* An address so long that its type would be too small to read from the table breaks instead, wherever it must */
+.first-run-url.wrap, .first-run-name.wrap { white-space: normal; overflow-wrap: anywhere; }
+.first-run-name[hidden] { display: none; }
+.first-run .hint { margin-top: 1.6em; max-width: 60ch; }
+.first-run-https { margin: 0.9em 0 0; font-size: clamp(0.75rem, 1.1vw, 1.2rem); color: var(--periwinkle-300); }
+.first-run-https[hidden] { display: none; }
+/* The fingerprint is compared group by group: it keeps to one line */
+.first-run-https .print { display: block; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; word-spacing: 0.1em; color: #fff; white-space: nowrap; }
+
+/* The idle camera preview: the room, full screen on black, while the room page's Camera panel is open. */
+body[data-preview="on"] { background: #000; }
+body[data-preview="on"] .top, body[data-preview="on"] .status, body[data-preview="on"] .hint,
+body[data-preview="on"] .brand-logo, body[data-preview="on"] .bounce-logo, body[data-preview="on"] .first-run { display: none; }
+.camera-preview { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.preview-caption { position: fixed; left: var(--gutter); bottom: var(--gutter); margin: 0; padding: 0.25em 0.7em; border-radius: 0.4em; background: rgba(0, 0, 0, 0.75); font-size: clamp(1rem, 1.6vw, 1.6rem); color: var(--periwinkle-300); }  /* the dark backing keeps it readable where it sits over a bright picture */
+
+/* Right to left (spec 2026-11-29 room screens languages): the camera preview's caption sits in the corner the words begin from. */
+[dir="rtl"] .preview-caption { left: auto; right: var(--gutter); }
+
+/* Meeting notes (spec 2026-11-30 AI in the room, section 9 point 3): a badge in the screen's lower right corner for as long as the room
+   listens, on every style; "Notes paused" while it is paused. */
+.notes-badge { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 5; margin: 0; display: flex; align-items: center; gap: 14px;
+               padding: 12px 24px; border-radius: 999px; background: #B42318; color: #fff; font-weight: 600;
+               font-size: clamp(1.1rem, 1.8vw, 1.9rem); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+.notes-badge[hidden] { display: none; }
+.notes-dot { width: 0.7em; height: 0.7em; border-radius: 50%; background: #fff; flex: 0 0 auto; }
+.notes-badge.paused { background: #4B5565; }
+.notes-badge.paused .notes-dot { background: transparent; border: 3px solid #fff; }
+[dir="rtl"] .notes-badge { right: auto; left: var(--gutter); }

@@ -1,0 +1,14 @@
+# What CodeQL reads.
+#
+# The tests are left out. They run on a developer's machine and in CI, never
+# in a room or on a dashboard, and they do on purpose what a
+# scanner must flag in a product: files made world-writable to prove the
+# installer repairs them, a throwaway web page that echoes what it is sent,
+# archives unpacked from a fixture. Findings there bury the ones that matter.
+#
+paths-ignore:
+  - tests
+  - "**/__tests__/**"
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - android/door-sign/app/src/test

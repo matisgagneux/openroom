@@ -1,0 +1,8 @@
+*
+!src/openroom-dashboard/backend
+!src/openroom-dashboard/frontend
+src/openroom-dashboard/backend/node_modules
+src/openroom-dashboard/backend/dist
+src/openroom-dashboard/backend/.env
+src/openroom-dashboard/frontend/node_modules
+src/openroom-dashboard/frontend/dist
