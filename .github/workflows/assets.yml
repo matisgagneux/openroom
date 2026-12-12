@@ -9,8 +9,6 @@ name: Assets
 
 on:
   workflow_dispatch:
-  push:
-    branches: [openroom-import]
 
 permissions:
   contents: write
