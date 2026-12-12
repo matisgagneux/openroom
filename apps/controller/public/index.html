@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OpenRoom · Contrôleur</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div>
+      <div id="room-name" class="room-name">…</div>
+      <div id="status" class="status">Connexion…</div>
+    </div>
+    <div id="clock" class="clock"></div>
+  </header>
+
+  <main>
+    <!-- Home: join a meeting -->
+    <section id="home" class="screen">
+      <h1>Rejoindre une réunion</h1>
+      <form id="join-form" class="join" autocomplete="off">
+        <label for="join-input" class="sr-only">Lien ou ID de réunion</label>
+        <input id="join-input" name="input" inputmode="url" spellcheck="false"
+               placeholder="Lien Zoom, Teams, Meet, Jitsi… ou ID Zoom" required>
+        <button type="submit" class="primary">Rejoindre</button>
+      </form>
+      <ul class="platforms" aria-label="Plateformes prises en charge">
+        <li>Zoom</li><li>Microsoft Teams</li><li>Google Meet</li><li>Jitsi</li>
+      </ul>
+    </section>
+
+    <!-- In call: controls -->
+    <section id="call" class="screen" hidden>
+      <div class="meeting">
+        <div id="call-label" class="call-label"></div>
+        <div id="call-timer" class="call-timer"></div>
+      </div>
+      <div class="controls">
+        <button id="mic" class="control" aria-pressed="false">
+          <span class="icon" aria-hidden="true">🎤</span><span class="label">Micro</span>
+        </button>
+        <button id="camera" class="control" aria-pressed="false">
+          <span class="icon" aria-hidden="true">📷</span><span class="label">Caméra</span>
+        </button>
+        <button id="leave" class="control danger">
+          <span class="icon" aria-hidden="true">✕</span><span class="label">Quitter</span>
+        </button>
+      </div>
+      <label class="volume">
+        <span>Volume</span>
+        <input id="volume" type="range" min="0" max="100" step="5">
+        <output id="volume-value"></output>
+      </label>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="pin-dialog">
+    <form method="dialog" id="pin-form">
+      <h2>Code PIN de la salle</h2>
+      <input id="pin-input" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required>
+      <menu>
+        <button value="cancel" type="button" id="pin-cancel">Annuler</button>
+        <button value="ok" class="primary">Valider</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

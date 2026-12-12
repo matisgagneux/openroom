@@ -1,0 +1,26 @@
+{
+  "name": "openroom",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source, multi-platform meeting room software (Zoom, Teams, Meet, Jitsi) for Linux appliances.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "imports": {
+    "#protocol": "./packages/protocol/src/index.ts",
+    "#connectors": "./packages/connectors/src/index.ts"
+  },
+  "scripts": {
+    "start": "node apps/agent/src/main.ts",
+    "dev": "OPENROOM_DRIVER=simulated node --watch apps/agent/src/main.ts",
+    "test": "node --test \"packages/**/test/*.test.ts\" \"apps/**/test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0"
+  }
+}
