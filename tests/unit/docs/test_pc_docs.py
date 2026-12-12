@@ -44,7 +44,7 @@ def test_the_reference_has_the_pc_section_and_the_front_page_leads_to_it():
 
 def test_the_systems_named_are_the_ones_the_installers_accept():
     assert "debian:trixie|ubuntu:noble) ;;" in INSTALL
-    assert "Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), 64-bit (x86-64)" in PC
+    assert "Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), 64-bit (x86-64 or ARM64)" in PC
     assert "Any other system, and any other release of these two, is refused." in PC
     assert "macOS and Windows are not supported" in PC
     assert '"$ID:$VERSION_CODENAME" != "debian:trixie"' in KIOSK
@@ -157,5 +157,6 @@ def test_the_check_the_reference_names_is_the_one_ci_runs():
     assert "pc_install_check.sh" in CI
     for image in ("debian:trixie", "ubuntu:24.04"):
         assert image in CI, image
-    assert "`debian:trixie` and `ubuntu:24.04` (x86-64)" in PC
+    assert "`debian:trixie` and `ubuntu:24.04` (x86-64), and of\n`debian:trixie` on arm64 for the room computer" in PC
+    assert "runner: ubuntu-24.04-arm" in CI                       # the room computer on a 64-bit ARM processor
     assert "which CI runs at every change" in PC

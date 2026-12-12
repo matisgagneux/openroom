@@ -39,9 +39,9 @@
 # it lives the package's whole life: apt installs it with its dependencies, which starts nothing and makes no room; openroom-setup
 # installs a single room, which starts; a newer package installed over it leaves the running room exactly as it was; apt remove
 # takes the services and the software and keeps the settings; openroom-setup brings the same room back; apt purge leaves nothing. On
-# another release of the system (Debian 12) the package installs and openroom-setup refuses the PC, as the installer does. On a
-# processor that is not x86-64 (an arm64 container is Debian, not a Raspberry Pi with Raspberry Pi OS) the package is installed,
-# read and purged, and openroom-setup is asked for its help only: a Raspberry Pi's steps are not run in a container.
+# another release of the system (Debian 12) the package installs and openroom-setup refuses the PC, as the installer does. An arm64
+# container is a PC too (a 64-bit ARM machine that is not a Raspberry Pi): the same, on its processor. A Raspberry Pi's own steps are
+# not run in a container.
 #
 # With a folder as its argument it writes junit.xml there (one test case per check, for .github/scripts/name_failures.py) and the
 # logs; with CHECK_SCREENSHOT=1 as well, tv.png: what the headless desktop shows (it installs grim for that).
@@ -932,9 +932,9 @@ check_package() {
     check "openroom-setup --help is the installer's, under the name that was typed" bash -c 'out=$(openroom-setup --help); grep -q "^Usage: openroom-setup \[options\]" <<< "$out" && grep -q -- "--name NAME" <<< "$out"'
 
     case "$system" in
-        x86_64:debian:trixie|x86_64:ubuntu:noble)
+        x86_64:debian:trixie|x86_64:ubuntu:noble|aarch64:debian:trixie|aarch64:ubuntu:noble)
             package_whole_life "$newer" "$version" "$home" ;;
-        x86_64:*)
+        x86_64:*|aarch64:*)
             package_on_a_system_the_installer_refuses ;;
         *)
             say "Not a PC ($system): a Raspberry Pi's steps are not run in a container"

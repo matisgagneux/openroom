@@ -15,7 +15,7 @@ it, please [tell us how it went](https://github.com/matisgagneux/openroom/issues
 ## What you need
 
 - **A room computer.** A Raspberry Pi 4 (4 GB) or 5 with Raspberry Pi OS (64-bit, with the desktop, Bookworm or Trixie).
-  Or a PC (x86-64) with Debian 13 or Ubuntu 24.04 LTS, installed without a desktop
+  Or a PC (x86-64 or 64-bit ARM) with Debian 13 or Ubuntu 24.04 LTS, installed without a desktop
   ([A PC as the room computer](reference.md#a-pc-as-the-room-computer)).
 - **A TV** on its HDMI port.
 - **A USB camera with a microphone**, and a speaker (the camera's own, or the TV's).

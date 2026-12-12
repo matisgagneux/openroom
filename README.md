@@ -62,7 +62,7 @@ OpenRoom is young, and it says so. This is where each part stands.
 | **Report a problem** | Off until switched on in **Settings**. A person at the table presses **Report a problem**, and the room opens a ticket in your own helpdesk (GLPI, Zammad, a mail address or a webhook) with what it knows of its own state, so IT does not have to ask. Tested against stand-ins, and once by hand against GLPI 12.0.3, GLPI 11.0.14 and Zammad 7.3.1 in containers (which found that GLPI's API names no requester by itself: the room now names its account); the mail only against a stand-in relay; never against an organization's real helpdesk or in a real room ([Report a problem from the table](docs/reference.md#report-a-problem-from-the-table)). |
 | **Door sign** | Any browser. On an SMT1019 wall panel, the [Android app](android/door-sign) also lights the panel's bar in the status colour, updates itself, and can serve its camera to UniFi Protect. The photograph behind the sign can be [one of your own](docs/reference.md#your-own-photographs-on-the-door-sign), added in **Settings** from a laptop or a phone: run with picture files in a desktop browser, not yet on a Raspberry Pi, a wall panel or from a phone. |
 | **Languages** | The door sign, the TV page and the table screen's everyday screens in English, French, German, Spanish, Portuguese, Dutch, Japanese, Simplified Chinese, Arabic, Persian or Indonesian (Arabic and Persian right to left), one language per room, chosen in **Settings**. Settings, **Options** and a few setup screens stay in English. Tried in a desktop Chromium only; the translations have not yet been read by native speakers. [The room's language](docs/reference.md#the-rooms-language). |
-| **A PC as the room computer** | Debian 13 or Ubuntu 24.04 LTS on x86-64. The install is verified in containers only; not yet tried on real PC hardware. No laptop switch. |
+| **A PC as the room computer** | Debian 13 or Ubuntu 24.04 LTS on x86-64 or 64-bit ARM. The install is verified in containers only; not yet tried on real PC hardware. No laptop switch. |
 | **Settings, updates, Wi-Fi** | On the table screen behind a PIN: the room's config, its keys, software updates with automatic rollback, and Wi-Fi changes that undo themselves if the device cannot be reached afterwards. |
 | **Dashboard** | Fleet overview, each room's table screens and door signs, enrollment with a key of its own for every room, nightly backups. Runs under Docker on a Pi. Verified on one machine with the real backend and the real room client, not yet between a dashboard Pi and a room's Pis. A [Helm chart](deploy/kubernetes/openroom-dashboard) and a guide to [single sign-on in front of it](deploy/dashboard/single-sign-on.md) exist; neither has run on a real installation. |
 | **The first prototype's AI modules, Qt touch UI, SAML and OIDC sign-in, provisioning portal** | Code from the first prototype that the room software does not use. Not supported. |
@@ -123,7 +123,7 @@ For a Raspberry Pi there is also a card image, `openroom-<version>-for-raspberry
 
 ### A PC instead of a Raspberry Pi
 
-The room computer can be an ordinary PC (a mini PC or NUC, x86-64) with **Debian 13** or **Ubuntu 24.04 LTS**, installed without a desktop environment. The commands are the same, followed by one reboot. The installer checks the PC first and changes nothing on one it cannot set up; it then adds the bare desktop the TV's browser needs and signs the room's user in to it at boot.
+The room computer can be an ordinary PC (a mini PC or NUC, x86-64 or 64-bit ARM) with **Debian 13** or **Ubuntu 24.04 LTS**, installed without a desktop environment. The commands are the same, followed by one reboot. The installer checks the PC first and changes nothing on one it cannot set up; it then adds the bare desktop the TV's browser needs and signs the room's user in to it at boot.
 
 Two things to know before you choose a PC:
 
@@ -138,7 +138,7 @@ OpenRoom runs on what you already have, but this is the room it has been built a
 
 | Part | Used in the reference room | Notes |
 |---|---|---|
-| Room device | Raspberry Pi 5 or Pi 4 (4 GB) | Raspberry Pi OS 64-bit with the desktop. Or a PC (x86-64) with Debian 13 or Ubuntu 24.04 LTS: installed and checked in containers, not yet on real PC hardware. |
+| Room device | Raspberry Pi 5 or Pi 4 (4 GB) | Raspberry Pi OS 64-bit with the desktop. Or a PC (x86-64 or 64-bit ARM) with Debian 13 or Ubuntu 24.04 LTS: installed and checked in containers, not yet on real PC hardware. |
 | Camera, microphone, speaker | Logitech MeetUp | Any USB camera and speakerphone joins meetings. Framing from the table needs a camera with V4L2 pan, tilt or zoom controls. |
 | TV | LG webOS, Samsung Tizen, Sony Bravia, Roku TV, Fire TV or Google TV | Any HDMI screen shows the meeting. The remote, power and input control are for these six. |
 | Table screen | A second Pi with a 10.1-inch touch display | Or any tablet or laptop browser, or a PC with Debian 13 and a touch screen. |

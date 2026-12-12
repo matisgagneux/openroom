@@ -235,7 +235,7 @@ jobs:
     # proves and what it cannot. The images are the systems as people install
     # them today, so they follow their tags.
     name: PC install (${{ matrix.target.name }})
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.target.runner || 'ubuntu-24.04' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -247,6 +247,12 @@ jobs:
           - name: room computer, Ubuntu 24.04
             image: ubuntu:24.04
             mode: room
+          # A PC with a 64-bit ARM processor: an ARM mini PC, or a virtual
+          # machine on an Apple Silicon Mac.
+          - name: room computer, Debian 13, arm64
+            image: debian:trixie
+            mode: room
+            runner: ubuntu-24.04-arm
           - name: table screen, Debian 13
             image: debian:trixie
             mode: kiosk
