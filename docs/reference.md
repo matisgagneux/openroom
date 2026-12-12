@@ -322,18 +322,17 @@ run from a clone of the repository.
 Everything below was run in disposable Docker containers by `.github/scripts/pc_install_check.sh package`, on the file
 the workflow built. Nothing was run on a Raspberry Pi or on real PC hardware.
 
-- **Debian 13 and Ubuntu 24.04 (x86-64), the package's whole life.** apt installs it with what it depends on, and with no
+- **Debian 13 and Ubuntu 24.04 (x86-64), and Debian 13 on arm64, the package's whole life.** apt installs it with what it depends on, and with no
   desktop, browser or sound; installing it makes no room and asks systemd nothing; `openroom-setup` refuses a system without
   systemd and leaves every file as it was, then installs a single room, which starts on a desktop without a screen and
   answers on port 8080 on its first run; a newer package installed over the running room leaves its release, its units,
   its config and its process as they were; `apt remove` asks systemd to stop and disable the services, deletes them and
   `/opt/openroom`, and keeps the settings; the package and `openroom-setup` again bring the room back with the config it had;
   `apt purge` leaves none of the folders and files named above.
-- **Debian 12 (x86-64).** The package installs (Python 3.11 is its floor), and `openroom-setup` refuses the PC as the
-  installer does, changing nothing.
-- **Debian 12 and 13 on arm64**, the systems Raspberry Pi OS is built from. apt installs the package with what it
-  depends on, and `openroom-setup --help` runs. A Raspberry Pi's install steps are not run there: a container is not a
-  Raspberry Pi, and Debian lacks Raspberry Pi's own packages.
+- **Debian 12 (x86-64 and arm64).** The package installs (Python 3.11 is its floor), and `openroom-setup` refuses the PC
+  as the installer does, changing nothing.
+- A Raspberry Pi's install steps are not run in a container: a container is not a Raspberry Pi, and Debian lacks Raspberry
+  Pi's own packages.
 
 **Not verified:** the package on a Raspberry Pi with Raspberry Pi OS, or on a real PC. `openroom-setup` on a Raspberry Pi
 is the installer that real rooms were installed with, run from another path: that it is the same file is tested, and
@@ -541,7 +540,7 @@ The design, and what comes next (a room that installs signed versions only, a bi
 
 ## A PC as the room computer
 
-The room computer behind the TV can be an ordinary PC (a mini PC or NUC, x86-64) in place of the Raspberry Pi. The room
+The room computer behind the TV can be an ordinary PC (a mini PC or NUC, x86-64 or 64-bit ARM) in place of the Raspberry Pi. The room
 software is the same on both. The installer does more on a PC, because a PC installed without a desktop has none of what
 Raspberry Pi OS brings: it adds the desktop the TV's browser opens on, and it checks the machine before it changes anything.
 
@@ -549,7 +548,13 @@ Raspberry Pi OS brings: it adds the desktop the TV's browser opens on, and it ch
 how](#what-was-verified-and-how)): nobody has yet seen a PC sign its user in at boot, show the TV page on a real screen or
 join a meeting. Treat the first PC room as a trial.
 
-**Supported systems.** Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), 64-bit (x86-64), **installed without a desktop
+**A 64-bit ARM PC** is installed the same way, with the same steps: an ARM mini PC, or a virtual machine on an Apple Silicon
+Mac (UTM, with Debian 13 for arm64), which is a way to try the room's software and screens without a room. Any 64-bit ARM
+machine whose device tree does not name a Raspberry Pi is a PC to the installer. It is verified in a Debian 13 arm64 container
+only, as an x86-64 PC is. A virtual machine is for trying the room, not for a room: its camera, microphone and sound depend on
+what the virtual machine passes through, and none of that has been tried.
+
+**Supported systems.** Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), 64-bit (x86-64 or ARM64), **installed without a desktop
 environment**: in Debian's installer, untick the desktop at Software selection and keep SSH server and standard system
 utilities; for Ubuntu, install Ubuntu Server. Any other system, and any other release of these two, is refused. macOS and
 Windows are not supported.
@@ -624,9 +629,10 @@ it out at 1280 by 720).
 
 ### What was verified, and how
 
-Everything below was run in disposable Docker containers of `debian:trixie` and `ubuntu:24.04` (x86-64), by
-`.github/scripts/pc_install_check.sh`, which CI runs at every change (the room computer on both systems, the table
-screen on Debian 13). Nothing was run on real PC hardware.
+Everything below was run in disposable Docker containers of `debian:trixie` and `ubuntu:24.04` (x86-64), and of
+`debian:trixie` on arm64 for the room computer, by `.github/scripts/pc_install_check.sh`, which CI runs at every change (the
+room computer on both systems and on Debian 13 for arm64, the table screen on Debian 13). Nothing was run on real PC hardware.
+Nothing was run in a virtual machine either.
 
 - The installer refuses a system without systemd, another release (Debian 12) and a PC with a display manager of its
   own, and leaves every file as it was.

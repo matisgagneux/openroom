@@ -4,7 +4,7 @@
 #
 # The room computer behind the TV, on one of two kinds of machine:
 #   - a Raspberry Pi 4 or 5 with Raspberry Pi OS (64-bit, with the desktop; Bookworm or Trixie), whose desktop the room uses as it is;
-#   - a PC (x86-64) with Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), installed without a desktop: the installer adds the bare
+#   - a PC (x86-64, or 64-bit ARM) with Debian 13 (trixie) or Ubuntu 24.04 LTS (noble), installed without a desktop: the installer adds the bare
 #     desktop the TV's browser needs (LightDM signing the room's user in to labwc) and checks the machine before it changes anything.
 # The Raspberry Pi's steps are the ones this installer always ran, in the same order; a PC has its own (main_pc).
 #
@@ -159,23 +159,23 @@ check_platform() {
         log "Hardware: $MODEL"
     fi
 
-    # A Raspberry Pi is installed as it always was. An x86-64 machine is a PC, with steps of its own (main_pc). Any other 64-bit ARM
-    # board goes the Raspberry Pi's way, as it did before this installer knew a PC: it is not a supported room computer.
+    # A Raspberry Pi is installed as it always was. Any other machine, x86-64 or 64-bit ARM (a mini PC, an ARM board running Debian, a
+    # virtual machine on an Apple Silicon Mac), is a PC, with steps of its own (main_pc) that check its system before changing anything.
     ROOM_COMPUTER=$(room_computer "$ARCH" "$MODEL")
-    if [[ "$ROOM_COMPUTER" == "pc" ]]; then
+    if [[ "$ROOM_COMPUTER" == "pc" && "$ARCH" == "x86_64" ]]; then
         log "This is a PC (x86-64): it gets the room software and a desktop of its own for the TV"
-    elif [[ "$MODEL" != *"Raspberry Pi"* ]]; then
-        warn "This is not a Raspberry Pi: it is installed as one, and is not a supported room computer"
+    elif [[ "$ROOM_COMPUTER" == "pc" ]]; then
+        log "This is a PC (64-bit ARM): it gets the room software and a desktop of its own for the TV"
     fi
 }
 
-# "pc" for an x86-64 machine; "pi" for a Raspberry Pi (the device tree's model says so) and for any other ARM board
+# "pi" for a Raspberry Pi (the device tree's model says so, whatever the processor); "pc" for any other x86-64 or 64-bit ARM machine
 room_computer() {
     local arch="$1" model="$2"
-    if [[ "$model" != *"Raspberry Pi"* && "$arch" == "x86_64" ]]; then echo pc; else echo pi; fi
+    if [[ "$model" != *"Raspberry Pi"* && ( "$arch" == "x86_64" || "$arch" == "aarch64" ) ]]; then echo pc; else echo pi; fi
 }
 
-# --- A PC (x86-64): Debian 13 or Ubuntu 24.04 LTS, installed without a desktop ---------------------------------------------------------
+# --- A PC (x86-64 or 64-bit ARM): Debian 13 or Ubuntu 24.04 LTS, installed without a desktop ------------------------------------------
 #
 # Raspberry Pi OS with the desktop signs its user in at boot into labwc, and the room software has always used that desktop as it
 # found it. A PC has none, so its install makes the same one: LightDM signs the room's user in to labwc, with Xwayland for the TV's
@@ -1524,8 +1524,8 @@ run_installer() {
                 echo "  OPENROOM_UPDATE_SOURCE  an https:// git mirror the room installs and updates from (with OPENROOM_UPDATE_BRANCH,"
                 echo "                  OPENROOM_UPDATE_HOLD, OPENROOM_UPDATE_DOOR_SIGN, OPENROOM_UPDATE_BROWSER_DOWNLOAD_HOST)"
                 echo ""
-                echo "A Raspberry Pi (Raspberry Pi OS 64-bit with the desktop) is installed onto the desktop it has. A PC (x86-64, Debian 13 or"
-                echo "Ubuntu 24.04 LTS, installed without a desktop) is checked first, and nothing is changed on one the installer cannot"
+                echo "A Raspberry Pi (Raspberry Pi OS 64-bit with the desktop) is installed onto the desktop it has. A PC (x86-64 or 64-bit"
+                echo "ARM, Debian 13 or Ubuntu 24.04 LTS, installed without a desktop) is checked first, and nothing is changed on one the installer cannot"
                 echo "set up; it then gets a desktop of its own for the TV: LightDM signs the room's user in to labwc at boot."
                 echo ""
                 echo "Every install also sets up the room Pi's virtual mouse for the table's touchpad (it needs python3-dev, gcc and libc6-dev, which the install adds):"

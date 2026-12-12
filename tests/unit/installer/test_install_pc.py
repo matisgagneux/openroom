@@ -92,11 +92,13 @@ def pc(tmp_path):
     ("x86_64", "", "pc"),
     ("aarch64", "Raspberry Pi 5 Model B Rev 1.0", "pi"),
     ("aarch64", "Raspberry Pi 4 Model B Rev 1.5", "pi"),
-    ("aarch64", "", "pi"),                                      # another ARM board goes the Pi's way, as it always did
-    ("aarch64", "NVIDIA Jetson Nano", "pi"),
+    ("aarch64", "", "pc"),                                      # a 64-bit ARM machine with no device tree: a VM on an Apple Silicon Mac
+    ("aarch64", "linux,dummy-virt", "pc"),                      # QEMU's ARM virtual machine
+    ("aarch64", "NVIDIA Jetson Nano", "pc"),                    # another ARM board is a PC too, and its system is checked as one
     ("x86_64", "Raspberry Pi 5 Model B Rev 1.0", "pi"),          # the device tree is believed before the processor
+    ("armv7l", "", "pi"),                                       # check_platform refuses a 32-bit processor before this is asked
 ])
-def test_a_pc_is_an_x86_64_machine_that_is_not_a_raspberry_pi(arch, model, kind):
+def test_a_pc_is_an_x86_64_or_64_bit_arm_machine_that_is_not_a_raspberry_pi(arch, model, kind):
     result = run_bash(f"source {SCRIPT}; room_computer '{arch}' '{model}'")
     assert result.returncode == 0 and result.stdout.strip() == kind
 
@@ -112,7 +114,7 @@ def test_the_platform_check_reads_the_device_trees_model_and_says_what_it_found(
     assert "kind=pi" in result.stdout and "Hardware: Raspberry Pi 5 Model B Rev 1.0" in result.stdout
     assert "PC" not in result.stdout and "not a Raspberry Pi" not in result.stdout          # a Pi is told nothing new
     result = run_bash(f"source {SCRIPT}; uname() {{ echo aarch64; }}; check_platform; echo kind=$ROOM_COMPUTER", env=pc.env())
-    assert "kind=pi" in result.stdout and "not a supported room computer" in result.stdout   # an ARM board that is not a Pi
+    assert "kind=pc" in result.stdout and "This is a PC (64-bit ARM)" in result.stdout        # a 64-bit ARM machine that is not a Pi
     result = run_bash(f"source {SCRIPT}; uname() {{ echo armv7l; }}; check_platform", env=pc.env())
     assert result.returncode == 1 and "Unsupported architecture" in result.stdout
 
@@ -395,7 +397,7 @@ def test_root_without_sudo_names_the_rooms_user():
 
 def test_help_says_what_a_pc_must_run():
     out = run_bash(f"bash {SCRIPT} --help").stdout
-    assert "A PC (x86-64, Debian 13 or" in out and "Ubuntu 24.04 LTS, installed without a desktop)" in out
+    assert "A PC (x86-64 or 64-bit" in out and "ARM, Debian 13 or Ubuntu 24.04 LTS, installed without a desktop)" in out
 
 
 # --- A Raspberry Pi's install is the one it always was

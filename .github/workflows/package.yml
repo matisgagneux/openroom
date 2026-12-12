@@ -130,9 +130,10 @@ jobs:
           - name: Debian 12
             image: debian:bookworm
             runner: ubuntu-24.04
-          # The systems Raspberry Pi OS is built from, on its processor: apt
-          # installs the package with what it depends on. A Raspberry Pi's
-          # own install steps are not run in a container.
+          # A PC with a 64-bit ARM processor (an ARM mini PC, a virtual
+          # machine on an Apple Silicon Mac): Debian 13 for the package's whole
+          # life, Debian 12 refused. A Raspberry Pi's own install steps are
+          # not run in a container.
           - name: Debian 12, arm64
             image: debian:bookworm
             runner: ubuntu-24.04-arm

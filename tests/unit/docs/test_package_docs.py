@@ -159,10 +159,10 @@ def test_what_was_verified_is_what_the_check_runs_on_the_systems_the_workflow_na
     for image, runner in (("debian:trixie", "ubuntu-24.04"), ("ubuntu:24.04", "ubuntu-24.04"), ("debian:bookworm", "ubuntu-24.04"),
                           ("debian:bookworm", "ubuntu-24.04-arm"), ("debian:trixie", "ubuntu-24.04-arm")):
         assert f"            image: {image}\n            runner: {runner}\n" in WORKFLOW, (image, runner)
-    assert "**Debian 13 and Ubuntu 24.04 (x86-64), the package's whole life.**" in PACKAGE
-    assert "x86_64:debian:trixie|x86_64:ubuntu:noble)" in CHECK and "package_whole_life" in CHECK
-    assert "**Debian 12 (x86-64).**" in PACKAGE and "**Debian 12 and 13 on arm64**" in PACKAGE
-    assert "A Raspberry Pi's install steps are not run there" in PACKAGE and "a Raspberry Pi's steps are not run in a container" in CHECK
+    assert "**Debian 13 and Ubuntu 24.04 (x86-64), and Debian 13 on arm64, the package's whole life.**" in PACKAGE
+    assert "x86_64:debian:trixie|x86_64:ubuntu:noble|aarch64:debian:trixie|aarch64:ubuntu:noble)" in CHECK and "package_whole_life" in CHECK
+    assert "**Debian 12 (x86-64 and arm64).**" in PACKAGE
+    assert "A Raspberry Pi's install steps are not run in a container" in PACKAGE and "a Raspberry Pi's steps are not run in a container" in CHECK
     # Each thing the reference says was seen has its check, by the check's own words
     for seen, check in (("installing it makes no room and asks systemd nothing", "installing it made no room and asked systemd nothing"),
                         ("with no desktop, browser or sound", "it brought no desktop, no browser and no sound"),
