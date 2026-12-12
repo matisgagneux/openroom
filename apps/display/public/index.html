@@ -5,15 +5,72 @@
   <title>OpenRoom</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main>
-    <div id="clock" class="clock"></div>
-    <div id="date" class="date"></div>
-    <h1 id="room-name">…</h1>
-    <p id="hint" class="hint">Utilisez la tablette sur la table pour rejoindre une réunion.</p>
-    <p id="call" class="call" hidden></p>
+<body data-phase="idle">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo"><use href="/controller/icons.svg#logo"/></svg>
+      <span>OpenRoom</span>
+    </div>
+    <div id="status-pill" class="pill"><span class="dot"></span><span id="status-text">Disponible</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="hero">
+      <div class="eyebrow">Salle</div>
+      <h1 id="room-name">…</h1>
+      <div id="clock" class="clock"></div>
+      <div id="date" class="date"></div>
+
+      <div class="howto">
+        <div class="howto-item">
+          <svg class="icon"><use href="/controller/icons.svg#tablet"/></svg>
+          <div>
+            <strong>Rejoindre depuis la tablette</strong>
+            <span>Touchez « Rejoindre » puis saisissez le lien ou l'ID</span>
+          </div>
+        </div>
+        <div class="howto-item">
+          <svg class="icon"><use href="/controller/icons.svg#join"/></svg>
+          <div>
+            <strong>Zoom · Teams · Google Meet · Jitsi</strong>
+            <span>La salle détecte la plateforme automatiquement</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="agenda">
+      <div class="agenda-head">
+        <svg class="icon"><use href="/controller/icons.svg#calendar"/></svg>
+        <span>Aujourd'hui</span>
+      </div>
+      <div class="agenda-empty">
+        <div class="agenda-empty-title">Aucune réunion planifiée</div>
+        <div class="agenda-empty-text">La salle est libre toute la journée.<br>Connectez un calendrier pour afficher les réservations.</div>
+      </div>
+    </aside>
   </main>
-  <footer id="footer" class="footer"></footer>
+
+  <footer class="bottom">
+    <span id="address"></span>
+    <span class="sep">·</span>
+    <span id="version"></span>
+  </footer>
+
+  <!-- Joining / in-call overlay -->
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay-card">
+      <div id="overlay-platform" class="platform-chip"></div>
+      <div id="overlay-label" class="overlay-label"></div>
+      <div class="overlay-state">
+        <span id="spinner" class="spinner" aria-hidden="true"></span>
+        <span id="overlay-text"></span>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>

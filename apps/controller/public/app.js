@@ -1,14 +1,16 @@
 // OpenRoom table controller (the "pad"). Plain ES module, no build step.
 const $ = (id) => document.getElementById(id);
 
-let state = null;
-let pendingCommand = null;
-
 const PIN_KEY = 'openroom.pin';
+const PLATFORM = { zoom: 'Zoom', teams: 'Microsoft Teams', meet: 'Google Meet', jitsi: 'Jitsi Meet', webex: 'Webex' };
+const STATUS = { idle: 'Disponible', joining: 'Connexion…', 'in-call': 'En réunion', leaving: 'Fin de réunion…', error: 'Disponible' };
 
-function pin() {
-  return sessionStorage.getItem(PIN_KEY) ?? '';
-}
+let state = null;
+let view = 'home';
+let pendingCommand = null;
+let lastError = null;
+
+const pin = () => sessionStorage.getItem(PIN_KEY) ?? '';
 
 function toast(message) {
   const el = $('toast');
@@ -28,55 +30,94 @@ async function command(body) {
     pendingCommand = body;
     $('pin-input').value = '';
     $('pin-dialog').showModal();
-    return;
+    return false;
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) toast(data.error ?? 'Action impossible.');
+  return res.ok;
 }
 
-function formatDuration(ms) {
+/** Instant feedback only; the room agent makes the real decision. */
+function detectPlatform(input) {
+  const s = input.trim().toLowerCase();
+  if (!s) return null;
+  if (/(^|\.)zoom(gov)?\.(us|com)(\/|$)/.test(s.replace(/^https?:\/\//, '')) || /^\d[\d\s-]{8,13}$/.test(s)) return 'zoom';
+  if (/teams\.(microsoft|live)\./.test(s)) return 'teams';
+  if (/meet\.google\.com/.test(s) || /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(s)) return 'meet';
+  if (/meet\.jit\.si/.test(s)) return 'jitsi';
+  if (/webex\.com/.test(s)) return 'webex';
+  return null;
+}
+
+function updateDetected() {
+  const platform = detectPlatform($('join-input').value);
+  const el = $('detected');
+  if (platform) {
+    el.dataset.platform = platform;
+    el.textContent = platform === 'webex' ? 'Webex : pas encore pris en charge' : `${PLATFORM[platform]} détecté`;
+  } else {
+    delete el.dataset.platform;
+    el.textContent = 'Zoom, Microsoft Teams, Google Meet et Jitsi sont détectés automatiquement.';
+  }
+}
+
+function showView(name) {
+  view = name;
+  document.body.dataset.view = name;
+  $('home').hidden = name !== 'home';
+  $('join').hidden = name !== 'join';
+  $('call').hidden = name !== 'call';
+}
+
+function duration(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600);
-  const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-  const sec = String(s % 60).padStart(2, '0');
-  return h ? `${h}:${m}:${sec}` : `${m}:${sec}`;
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
-
-const PHASE_TEXT = {
-  idle: 'Disponible',
-  joining: 'Connexion à la réunion…',
-  'in-call': 'En réunion',
-  leaving: 'Fin de la réunion…',
-  error: 'Erreur',
-};
 
 function render() {
   if (!state) return;
   const { room, call } = state;
-  $('room-name').textContent = room.name;
-  $('status').textContent = PHASE_TEXT[call.phase] ?? call.phase;
   document.body.dataset.phase = call.phase;
+  $('room-name').textContent = room.name;
+  $('status').textContent = STATUS[call.phase] ?? call.phase;
 
   const inCall = call.phase === 'joining' || call.phase === 'in-call' || call.phase === 'leaving';
-  $('home').hidden = inCall;
-  $('call').hidden = !inCall;
+  if (inCall) showView('call');
+  else if (view === 'call') showView('home');
 
-  $('call-label').textContent = call.target?.label ?? '';
+  if (call.target) {
+    $('call-platform').textContent = PLATFORM[call.target.platform] ?? call.target.platform;
+    $('call-platform').dataset.platform = call.target.platform;
+    $('call-label').textContent = call.target.label;
+  }
+
   $('mic').setAttribute('aria-pressed', String(call.micMuted));
-  $('mic').querySelector('.label').textContent = call.micMuted ? 'Micro coupé' : 'Micro';
+  $('mic-icon').setAttribute('href', `icons.svg#${call.micMuted ? 'mic-off' : 'mic'}`);
+  $('mic').querySelector('.ctrl-label').textContent = call.micMuted ? 'Réactiver' : 'Micro';
   $('camera').setAttribute('aria-pressed', String(call.cameraOff));
-  $('camera').querySelector('.label').textContent = call.cameraOff ? 'Caméra coupée' : 'Caméra';
+  $('camera-icon').setAttribute('href', `icons.svg#${call.cameraOff ? 'video-off' : 'video'}`);
+  $('camera').querySelector('.ctrl-label').textContent = call.cameraOff ? 'Activer' : 'Caméra';
   if (document.activeElement !== $('volume')) $('volume').value = String(call.volume);
-  $('volume-value').textContent = `${call.volume} %`;
+  $('volume-value').textContent = `${call.volume}`;
 
-  if (call.phase === 'error' && call.error) toast(call.error);
-  else if (call.phase === 'idle' && call.error) toast(call.error);
+  if (call.error && call.error !== lastError) toast(call.error);
+  lastError = call.error ?? null;
+  tick();
 }
 
 function tick() {
-  $('clock').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  const started = state?.call.startedAt;
-  $('call-timer').textContent = started && state.call.phase === 'in-call' ? formatDuration(Date.now() - Date.parse(started)) : '';
+  const now = new Date();
+  $('clock').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  $('agenda-date').textContent = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const call = state?.call;
+  let text = '';
+  if (call?.phase === 'joining') text = 'Connexion en cours…';
+  else if (call?.phase === 'leaving') text = 'Fin de la réunion…';
+  else if (call?.phase === 'in-call' && call.startedAt) text = duration(Date.now() - Date.parse(call.startedAt));
+  $('call-timer').textContent = text;
 }
 
 function connect() {
@@ -85,22 +126,43 @@ function connect() {
     state = JSON.parse(e.data);
     render();
   });
-  events.addEventListener('error', () => {
-    $('status').textContent = 'Connexion perdue, nouvelle tentative…';
-  });
+  events.addEventListener('error', () => { $('status').textContent = 'Connexion perdue…'; });
 }
 
-$('join-form').addEventListener('submit', (e) => {
+// Home
+$('tile-join').addEventListener('click', () => {
+  showView('join');
+  $('join-input').focus();
+});
+
+// Join
+$('join-back').addEventListener('click', () => showView('home'));
+$('join-input').addEventListener('input', updateDetected);
+$('join-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const input = $('join-input').value.trim();
-  if (input) command({ type: 'join', input }).then(() => { $('join-input').value = ''; });
+  if (!input) return;
+  if (await command({ type: 'join', input })) {
+    $('join-input').value = '';
+    updateDetected();
+  }
 });
+document.querySelector('.keypad').addEventListener('click', (e) => {
+  const key = e.target.closest('button')?.dataset.key;
+  if (!key) return;
+  const input = $('join-input');
+  input.value = key === 'del' ? input.value.slice(0, -1) : input.value + key;
+  updateDetected();
+});
+
+// In call
 $('mic').addEventListener('click', () => command({ type: 'set-mic', muted: !state?.call.micMuted }));
 $('camera').addEventListener('click', () => command({ type: 'set-camera', off: !state?.call.cameraOff }));
 $('leave').addEventListener('click', () => command({ type: 'leave' }));
-$('volume').addEventListener('input', () => { $('volume-value').textContent = `${$('volume').value} %`; });
+$('volume').addEventListener('input', () => { $('volume-value').textContent = $('volume').value; });
 $('volume').addEventListener('change', () => command({ type: 'set-volume', volume: Number($('volume').value) }));
 
+// PIN
 $('pin-form').addEventListener('submit', () => {
   sessionStorage.setItem(PIN_KEY, $('pin-input').value);
   const retry = pendingCommand;
