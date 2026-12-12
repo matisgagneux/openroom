@@ -91,7 +91,7 @@ def test_the_people_model_is_the_file_the_app_readme_says_it_is():
     """The model is a binary in the repository: the README says where it is from, and its SHA-256, so it can be checked and replaced."""
     import hashlib
 
-    model = APP.parents[3] / "assets" / "people.tflite"
+    model = APP.parents[5] / "assets" / "people.tflite"
     readme = (REPO / "android" / "door-sign" / "README.md").read_text(encoding="utf-8")
     asset = java_string("PeopleModel.java", "ASSET")
     assert model.name == asset and f"app/src/main/assets/{asset}" in readme

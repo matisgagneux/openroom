@@ -1,8 +1,8 @@
 # OpenRoom quick start: one room
 
 This page is for one person with one room who wants to try OpenRoom. You need one computer on a TV, a camera, and your
-phone or laptop as the remote. There is no dashboard, no table screen, no door sign and no calendar to set up first. Each of
-those is a next step ([What to add next](#4-what-to-add-next)), not something you need before the first call.
+phone or laptop as the remote. There is no dashboard, no table screen, no door sign and no calendar to set up first. Each
+of those is a next step ([What to add next](#4-what-to-add-next)), not something you need before the first call.
 
 For several rooms, follow the guides in the [README](../README.md#set-up-a-room) instead.
 
