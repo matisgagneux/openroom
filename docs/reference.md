@@ -631,8 +631,8 @@ it out at 1280 by 720).
 
 Everything below was run in disposable Docker containers of `debian:trixie` and `ubuntu:24.04` (x86-64), and of
 `debian:trixie` on arm64 for the room computer, by `.github/scripts/pc_install_check.sh`, which CI runs at every change (the
-room computer on both systems and on Debian 13 for arm64, the table screen on Debian 13). Nothing was run on real PC hardware
-or in a virtual machine.
+room computer on both systems and on Debian 13 for arm64, the table screen on Debian 13). Nothing was run on real PC hardware.
+Nothing was run in a virtual machine either.
 
 - The installer refuses a system without systemd, another release (Debian 12) and a PC with a display manager of its
   own, and leaves every file as it was.

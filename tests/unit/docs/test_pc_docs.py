@@ -157,6 +157,6 @@ def test_the_check_the_reference_names_is_the_one_ci_runs():
     assert "pc_install_check.sh" in CI
     for image in ("debian:trixie", "ubuntu:24.04"):
         assert image in CI, image
-    assert "`debian:trixie` and `ubuntu:24.04` (x86-64), and of\n`debian:trixie` on arm64 for the room computer" in PC
+    assert "`debian:trixie` and `ubuntu:24.04` (x86-64), and of `debian:trixie` on arm64 for the room computer" in PC
     assert "runner: ubuntu-24.04-arm" in CI                       # the room computer on a 64-bit ARM processor
     assert "which CI runs at every change" in PC
