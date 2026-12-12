@@ -1,0 +1,1259 @@
+/* OpenRoom room page: OpenRoom blue theme, dark-hero mode. */
+@font-face {
+  font-family: "Lexend";
+  src: url("/static/fonts/lexend-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lexend";
+  src: url("/static/fonts/lexend-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --navy-900: #001636;
+  --navy-800: #16244F;
+  /* Dark surfaces: the dashboard's charcoal grays, not navy. */
+  --surface-900: #111827;
+  --surface-800: #1F2937;
+  --blue-600: #1B52E5;
+  --blue-700: #003EBC;
+  --periwinkle-300: #BDCEFF;
+  --tint-100: #EDF2FE;
+  --tint-50: #F7F9FF;
+  --slate-500: #647087;
+  --ink-900: #1C2024;
+  --warn-fill: #FFF8E1;
+  --warn-bar: #E8A013;
+  --tray: #0B1220;                           /* the keyboard's tray: the d-pad's sectors, the trackpad, the touchpad's surface */
+  --line: rgba(189, 206, 255, 0.30);
+  --line-soft: rgba(189, 206, 255, 0.16);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --gutter: clamp(16px, 2.5vw, 32px);
+  --font: "Lexend", "Segoe UI", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--surface-900);
+  color: #fff;
+  font-family: var(--font);
+  font-size: clamp(16px, 1.15vw, 20px);
+  line-height: 1.45;
+}
+
+/* Screens (spec 2026-10-12): one view at a time. The top bar is shared; main holds every screen and shows the one
+   named by body[data-view]. The rules here are the scrolling layout every viewport starts from; the viewport blocks
+   at the end of this file add the fixed screen (from 1024 by 700 up) and the phone's single column. */
+body { display: flex; flex-direction: column; height: auto; min-height: 100vh; }
+.top { flex: 0 0 auto; padding: var(--gutter) var(--gutter) 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.top-right { display: flex; align-items: center; gap: 20px; }
+.when { display: flex; flex-direction: column; align-items: flex-end; }
+.date { margin: 2px 0 0; color: var(--periwinkle-300); font-size: 0.95rem; white-space: nowrap; }
+.screen { position: relative; flex: 1 1 auto; padding: clamp(16px, 2.5vh, 24px) var(--gutter) var(--gutter); }   /* the containing block of the visually hidden labels, so they scroll with the screen */
+.view { display: none; gap: clamp(16px, 2.5vh, 24px); align-content: start; }
+body[data-view="idle"] .view[data-view="idle"],
+body[data-view="booking"] .view[data-view="booking"],
+body[data-view="options"] .view[data-view="options"],
+body[data-view="camera"] .view[data-view="camera"],
+body[data-view="mic"] .view[data-view="mic"],
+body[data-view="screensaver"] .view[data-view="screensaver"],
+body[data-view="door-sign"] .view[data-view="door-sign"],
+body[data-view="settings-pin"] .view[data-view="settings-pin"],
+body[data-view="settings"] .view[data-view="settings"],
+body[data-view="meeting"] .view[data-view="meeting"],
+body[data-view="upcoming"] .view[data-view="upcoming"],
+body[data-view="participants"] .view[data-view="participants"],
+body[data-view="chat"] .view[data-view="chat"],
+body[data-view="host"] .view[data-view="host"],
+body[data-view="magnify"] .view[data-view="magnify"],
+body[data-view="notes"] .view[data-view="notes"],
+body[data-view="report"] .view[data-view="report"],
+body[data-view="tv"] .view[data-view="tv"] { display: grid; }
+.view[data-view="idle"] {
+  grid-template-columns: 3fr 2fr;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "now schedule" "link schedule" ". schedule";
+  column-gap: clamp(32px, 4vw, 72px);
+}
+/* The status card only. The Today list's row for the booking in progress carries the class "now" too (.event.now, below),
+   and a bare .now rule sent that row to a column of its own in the list's grid, out of its place among the bookings. */
+.view[data-view="idle"] > .status-card { grid-area: now; }
+.link { grid-area: link; }
+.schedule { grid-area: schedule; display: flex; flex-direction: column; }
+.upcoming-box { display: flex; flex-direction: column; width: 100%; }
+.list-box { display: flex; flex-direction: column; width: 100%; }
+.schedule .events, .upcoming-box .events { padding-right: 4px; align-content: start; }   /* rows keep their height */
+.view[data-view="options"], .view[data-view="camera"], .view[data-view="mic"], .view[data-view="screensaver"], .view[data-view="door-sign"],
+.view[data-view="upcoming"], .view[data-view="participants"], .view[data-view="chat"], .view[data-view="host"], .view[data-view="magnify"],
+.view[data-view="settings-pin"], .view[data-view="settings"], .view[data-view="notes"], .view[data-view="report"] { grid-template-rows: auto 1fr; justify-items: start; }
+#meeting-detail { margin: 0; max-width: 90ch; white-space: pre-line; }   /* the screen's first line, with no card above it; joining gives it two lines; a long title keeps to one line at 1280 */
+/* Qualified with .button: the button rule below sets min-height, padding and font-size with one class and comes later. */
+.button.back { justify-self: start; min-height: 64px; padding: 0 22px; }
+.button.nav { min-height: 64px; }
+.menu { display: grid; grid-template-columns: repeat(2, minmax(260px, 420px)); gap: 24px; width: 100%; align-content: start; }   /* the meeting screen's two (Camera and Upcoming meetings); Options' six sit three and three from 1024 px wide (below) */
+.button.menu-item { min-height: 160px; font-size: 1.4rem; }
+.meeting-actions .button { min-height: 72px; font-size: 1.2rem; padding: 0 32px; }
+/* The secondary row, and the reaction row that takes its place: smaller buttons, so that the seven (Captions, the view, Hide self view,
+   Participants, Chat, Host and the TV's) sit in one row, and no room when there is nothing in the row or the reaction row has it. */
+.meeting-secondary .button { min-height: 52px; padding: 0 18px; }
+.meeting-secondary:empty, .meeting-secondary[hidden] { display: none; }
+/* The notice line under the title: what the meeting says of itself (recorded, transcribed), in the detail's style. It is two lines at the most (the screen
+   at 1280 by 800 has 16 px to spare with two): a sentence of the bridge's 400 characters is cut short with an ellipsis, and the whole of it is the line's tooltip.
+   The overflow is clipped, not hidden: hidden makes the line a scroll container, whose minimum size in the screen's grid is nothing, and in the shortest window that
+   still gets the fixed screen (1280 by 700) the grid squeezed the line to 8 px under the title. A browser that does not know clip falls back to hidden. */
+.notice { margin: -8px 0 0; color: var(--periwinkle-300); max-width: 60ch; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow: clip; }   /* pulled up under the line it belongs to */
+.notice:empty { display: none; }
+/* A dialog Zoom left waiting, as a card above the buttons: one row, so that it costs the fixed screen 84 px with a line of text and 126 with
+   three. The client's words are on the left (the title, the text cut to three lines, and a refusal's words when there is one) and its buttons
+   on the right; on a phone the buttons drop under the words. The card is cream, as the error card is, so its title, text and buttons have
+   their own colours here: the meeting screen's white buttons and periwinkle labels cannot be read on it. */
+.dialog-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 18px; border-radius: var(--radius); background: var(--warn-fill); color: var(--ink-900); }
+.dialog-card[hidden] { display: none; }   /* the display rule above would otherwise beat the hidden attribute */
+.dialog-words { flex: 1 1 320px; min-width: 0; }
+/* The title is the client's, in its own words and capitals (not the small uppercase label a kicker is elsewhere), two lines at the most. */
+.dialog-card .kicker { margin: 0 0 4px; font-size: 1.05em; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.dialog-card .detail { margin: 0; max-width: 90ch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* More specific than the meeting screen's own rule for white labels (body[data-state="meeting"] .kicker, .detail, below), which a plain card rule would lose to. */
+body[data-state="meeting"] .dialog-card .kicker { color: var(--blue-700); }
+body[data-state="meeting"] .dialog-card .detail { color: inherit; }
+.dialog-card .message { margin: 6px 0 0; max-width: none; color: #A3260F; }
+.dialog-card .actions { flex: 0 1 auto; justify-content: flex-end; margin-top: 0; }
+.dialog-card .button { max-width: 100%; overflow-wrap: anywhere; }   /* a label with no break in it (the client's words are not cut) wraps inside the card, and does not push its buttons off the screen */
+.dialog-card .button.primary { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+.dialog-card .button.primary:hover { background: var(--blue-700); }
+.dialog-card .button.quiet { background: transparent; border-color: var(--blue-700); color: var(--navy-800); }
+.dialog-card .button.quiet:hover { background: rgba(0, 62, 188, 0.08); }
+@media (min-height: 1000px) { .dialog-card .detail { -webkit-line-clamp: 4; } }   /* a taller screen has the room for a fourth line */
+/* The kiosk's meeting screen is fixed at 1280 by 800 and must hold everything at once: the title, the notice, a dialog's card, both rows
+   of buttons, Sound and the menu. It has no row template, so that the rows are the ones showing (a template for the most that can show
+   would keep an empty track's gap for each that does not). The rows are close, a row's own top margin is the grid's gap already, and
+   the two menu buttons are as tall as the buttons above them. */
+.view[data-view="meeting"] { row-gap: clamp(10px, 1.75vh, 16px); }
+.actions.meeting-actions, .actions.meeting-secondary { margin-top: 0; }
+.view[data-view="meeting"] .button.menu-item { min-height: 72px; font-size: 1.2rem; }
+#meeting-message { min-height: auto; }   /* a grid item: .message's explicit minimum would let its row shrink under a long refusal */
+/* The meeting screen's sub-screens (spec 2026-10-13, section 6.1): Participants, Chat and Host. The heading stays where it is and the list scrolls inside
+   its box (the fixed screen, below; a phone scrolls the page). The rows are the Today list's: a card on the dark page, with the buttons at the right. */
+.participants, .chat { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
+.participants + .kicker { margin-top: 18px; }
+.participant { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.06); }
+.participant .name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.participant .marks { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; }
+.participant .mark { color: var(--periwinkle-300); font-size: 0.9em; }
+.participant .row-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+.participant .button { min-height: 48px; padding: 0 20px; }
+body[data-state="meeting"] .participant .button.primary { background: var(--blue-600); border-color: var(--blue-600); }   /* Admit: the one thing a waiting person is for (the meeting state's white outline would lose it) */
+.chat { gap: 10px; }
+.chat-message .chat-from { margin: 0; color: var(--periwinkle-300); font-size: 0.9em; }
+.chat-message .chat-text { margin: 2px 0 0; overflow-wrap: anywhere; }
+/* Chat's message box and Send (a platform that lets the room write: Meet's), under the list; the box takes what Send leaves. */
+.chat-form { display: flex; gap: 12px; margin-top: 12px; flex: 0 0 auto; width: 100%; }
+.chat-form[hidden] { display: none; }
+.chat-form input { flex: 1 1 auto; min-width: 0; min-height: 56px; padding: 0 18px; border-radius: var(--radius); border: 2px solid var(--periwinkle-300); background: var(--surface-800); color: #fff; font: inherit; }
+.chat-form input::placeholder { color: rgba(189, 206, 255, 0.7); }
+.chat-form .button { min-height: 56px; padding: 0 28px; }
+.host-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 12px; margin-top: 8px; width: 100%; }
+.host-switches:empty { display: none; }
+.host-switches .button { min-height: 56px; padding: 0 18px; justify-content: flex-start; }
+#host-switches-kicker { margin-top: 18px; }
+.list-box .message { margin-top: 12px; flex: 0 0 auto; min-height: auto; }   /* a refusal of several lines keeps its height, and the list above it gives way */
+.host-actions .button { min-height: 72px; font-size: 1.2rem; padding: 0 28px; }
+.meeting-state { margin: 0; font-weight: 600; }
+.meeting-elapsed { margin: 0; color: var(--periwinkle-300); font-variant-numeric: tabular-nums; }
+.next-warning, .offline-note { margin: 0; padding: 8px 14px; border-radius: var(--radius-sm); background: var(--warn-fill); color: var(--ink-900); font-weight: 600; }
+.next-warning { max-width: 40ch; overflow-wrap: anywhere; }   /* a long title wraps inside the pill; one with no break in it cannot push the clock off the bar */
+.meeting-state[hidden], .meeting-elapsed[hidden], .next-warning[hidden], .offline-note[hidden], .nav[hidden] { display: none; }
+
+.brand { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.logo { width: clamp(96px, 9vw, 120px); height: auto; display: block; }
+h1 { margin: 0; font-size: clamp(1.3rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.location { margin: 2px 0 0; color: var(--periwinkle-300); }
+.location[hidden] { display: none; }   /* defensive: .location sets no display today; this keeps the hidden attribute winning if one is added above */
+
+.clock {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.5vw, 3rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kicker {
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--periwinkle-300);
+}
+
+/* Status card: the one element that changes with the room's state. */
+.status-card {
+  border-radius: var(--radius);
+  padding: clamp(18px, 2.5vw, 28px);
+  background: var(--surface-800);
+  color: #fff;
+  transition: background-color 400ms ease, color 400ms ease;
+}
+@media (prefers-reduced-motion: reduce) { .status-card { transition: none; } }
+.headline {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  max-width: 18ch;
+  overflow-wrap: anywhere;
+}
+.detail { margin: 12px 0 0; color: var(--periwinkle-300); max-width: 48ch; overflow-wrap: anywhere; }
+.message { margin: 12px 0 0; min-height: 1.45em; color: #FFD7D5; max-width: 48ch; }
+.message:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+body[data-state="soon"] .status-card { background: var(--tint-100); color: var(--navy-800); }
+body[data-state="soon"] .status-card .kicker { color: var(--blue-600); }
+body[data-state="soon"] .detail { color: var(--slate-500); }
+body[data-state="meeting"] .status-card { background: var(--blue-600); }
+body[data-state="meeting"] .kicker, body[data-state="meeting"] .detail { color: #fff; }
+body[data-state="error"] .status-card {
+  background: var(--warn-fill);
+  color: var(--ink-900);
+  border-left: 6px solid var(--warn-bar);
+  border-radius: var(--radius-sm);
+}
+body[data-state="error"] .status-card .kicker { color: var(--blue-700); }
+body[data-state="error"] .detail { color: var(--ink-900); }
+body[data-state="error"] .message { color: #A3260F; }
+body[data-state="soon"] .message { color: #A3260F; }   /* the light card: the page's pale red would not read on it */
+
+/* Buttons. An icon (icons.svg, drawn by app.js) goes before the label, in the label's own colour; it adds width to a
+   button, never height. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px;
+  padding: 0 26px;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--blue-600);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.button[hidden] { display: none; }   /* the display rule above would otherwise beat the hidden attribute (Save, on the camera screen) */
+.button .icon { width: 1.3em; height: 1.3em; flex: 0 0 auto; }
+.button.menu-item .icon { width: 1.6em; height: 1.6em; }
+.no-icons .icon { display: none; }   /* the sprite did not come (app.js): no empty boxes, and the words are in the middle of their buttons again */
+@media (max-width: 640px) {
+  /* The top bar is already full below this: the logo, the name, the clock and Options share one row, and the icon's 32 px would
+     squeeze the name ("Lab" breaks as "La" and "b" at 390 px; "Conference Room Alpha" takes two lines at 600 px). Options keeps to
+     its word there; every other button keeps its icon. */
+  .button.nav .icon { display: none; }
+  .button.nav { min-height: 48px; padding: 0 14px; }   /* in a meeting the bar holds the clock, Touchpad and TV: on a phone the three keep to one row */
+}
+.button:hover { background: var(--blue-700); }
+.button.quiet { background: transparent; border-color: var(--periwinkle-300); color: inherit; }
+.button.quiet:hover { background: rgba(255, 255, 255, 0.08); }
+.button.danger { background: var(--surface-900); border-color: var(--warn-bar); }
+.button:disabled { opacity: 0.45; cursor: default; }
+.button:focus-visible, input:focus-visible { outline: 3px solid var(--periwinkle-300); outline-offset: 2px; }
+body[data-state="soon"] .button.primary { background: var(--blue-600); color: #fff; }
+body[data-state="meeting"] .button { background: transparent; border-color: rgba(255, 255, 255, 0.7); color: #fff; }
+body[data-state="meeting"] .button:hover { background: rgba(255, 255, 255, 0.12); }
+body[data-state="meeting"] .button.danger { background: var(--surface-900); border-color: var(--warn-bar); }
+/* Scoped to the card: the page's other quiet buttons (the screensaver picker, Sound, Camera) stay on the dark page
+   in every state, where dark blue text would be unreadable. */
+body[data-state="error"] .status-card .button.quiet { border-color: var(--blue-700); color: var(--blue-700); }
+
+/* Today's schedule */
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.event {
+  display: grid;
+  grid-template-columns: 8.5ch 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--surface-800);
+}
+.event.past { opacity: 0.5; }
+.event.now { box-shadow: inset 0 0 0 2px var(--blue-600); }
+.event time { font-variant-numeric: tabular-nums; color: var(--periwinkle-300); }
+.event .title { margin: 0; overflow-wrap: anywhere; }
+.event .platform { margin: 2px 0 0; color: var(--periwinkle-300); font-size: 0.9em; }
+.event .button { min-height: 48px; padding: 0 20px; }
+.note { margin: 12px 0 0; color: var(--periwinkle-300); }
+.note:empty { display: none; }
+
+/* Get started (setup.js): a room's first run. It sits over the Today list in the same column, and has the column to itself while the
+   room has no calendar. Each row is one button: what it is, what it is for, and where it stands now. */
+.setup { margin-bottom: 20px; flex: 0 0 auto; }
+.setup[hidden] { display: none; }
+.setup .setup-lead { margin: 0 0 12px; }
+.setup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.setup-row[hidden] { display: none; }
+.setup-item {
+  width: 100%; min-height: 64px; padding: 10px 16px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  border: 2px solid transparent; border-radius: var(--radius);
+  background: var(--surface-800); color: #fff;
+  font: inherit; text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.setup-item:hover { background: #263244; }
+.setup-item:focus-visible { outline: 3px solid var(--periwinkle-300); outline-offset: 2px; }
+.setup-item .icon { width: 1.5em; height: 1.5em; color: var(--periwinkle-300); }
+.setup-words { display: grid; gap: 2px; min-width: 0; }
+.setup-title { font-weight: 600; overflow-wrap: anywhere; }
+.setup-why { color: var(--periwinkle-300); font-size: 0.9em; overflow-wrap: anywhere; }
+.setup-state { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--periwinkle-300); font-size: 0.85em; font-weight: 600; white-space: nowrap; }
+.setup-item[data-done="true"] .setup-state { border-color: #1FA971; color: #1FA971; }   /* the green of a TV that is on, and of a free room on the sign */
+.setup-foot { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.setup-foot .button { min-height: 48px; padding: 0 18px; font-size: 0.95rem; }
+.setup-foot .message { margin: 0; }
+.schedule.setup-only > .kicker, .schedule.setup-only > .events, .schedule.setup-only > .note { display: none; }
+@media (max-width: 520px) {
+  /* A phone: where a row stands goes under its words, so that the words keep the row's width */
+  .setup-item { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+  .setup-state { grid-column: 2; justify-self: start; }
+}
+
+/* Join with a link */
+.link-form { display: flex; flex-wrap: wrap; gap: 12px; }
+.link-form input {
+  flex: 1 1 260px;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  border: 2px solid var(--periwinkle-300);
+  background: var(--surface-800);
+  color: #fff;
+  font: inherit;
+}
+.link-form input::placeholder { color: rgba(189, 206, 255, 0.7); }
+/* The passcode field: a row of its own under the link box, its keyboard button and Join (a basis of the whole form cannot
+   share a line with them). Shown only for a Zoom meeting whose link carries no passcode; hidden, it takes no room. */
+.link-form #passcode-input { flex: 1 1 100%; }
+.keyboard-toggle { padding: 0 16px; font-size: 1.4rem; line-height: 1; }   /* the font size sizes the icon (1.3em of it); with no sprite, the glyph below */
+.no-icons .keyboard-toggle::after { content: "\2328"; }   /* the glyph the button had before the icons */
+
+/* The page's own keyboard (spec 2026-10-13, section 3): iPad-style key caps on the room's tray colour, fixed to the bottom
+   while open; the page gets room above it. A key is 52 px tall at the kiosk's scale, 44 px on a phone. */
+.keyboard {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: #0B1220;
+  display: grid; gap: 6px;
+  touch-action: none;   /* a finger on a key is a key press, never a scroll or a zoom */
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;   /* nor a selection or a callout, held or dragged */
+}
+.keyboard[hidden] { display: none; }   /* the display rule above would otherwise beat the hidden attribute */
+.keyboard .row { display: flex; gap: 6px; justify-content: center; box-sizing: border-box; width: 100%; max-width: calc(10 * 118px + 9 * 6px); margin: 0 auto; }   /* every row as wide as the first: ten keys at their widest */
+.keyboard .key {
+  flex: 1 1 0; min-width: 0; height: 52px; padding: 0;
+  border: 0; border-radius: 8px; background: var(--surface-800); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 rgba(0, 0, 0, 0.5);   /* a lighter top edge, a dark one beneath */
+  font: inherit; font-size: 1.15rem; font-weight: 500; cursor: pointer; position: relative;
+}
+.keyboard .key .cap { pointer-events: none; }
+.keyboard[data-layer="letters"] .key { max-width: 118px; }   /* a letter is never wider than the first row's, so the nine of the middle row stay half a key in from each end */
+.keyboard .key.wide { flex: 1.5 1 0; max-width: none; font-size: 1rem; background: #172033; }   /* the wide keys take what the letters leave, so the rows end together */
+.keyboard .key .cap svg { display: block; margin: 0 auto; }   /* Shift, delete and hide are drawn (keyboard.js), 24 px, in the key's own colour */
+.keyboard .key.space { flex: 5 1 0; max-width: none; font-size: 0.95rem; }
+.keyboard .key.join { flex: 1.8 1 0; max-width: 180px; background: var(--blue-600); font-weight: 600; }
+/* The pressed look is the .down class the script puts on the key that was pressed, not :active: after a layer switch the
+   :active key would be the one that came up under the finger. */
+.keyboard .key.down { background: var(--navy-800); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); transform: translateY(1px); }
+.keyboard[data-shift="once"] .key[data-key="shift"], .keyboard[data-shift="lock"] .key[data-key="shift"] { background: #fff; color: var(--navy-900); }
+.keyboard[data-shift="lock"] .key[data-key="shift"] .cap::after { content: "\2022"; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 0.9rem; line-height: 1; }
+/* The pop above a pressed letter or symbol (keyboard.js places it): one element, in the body so that no row clips it. */
+#key-preview {
+  position: fixed; z-index: 60; min-width: 80px; height: 64px; padding: 0 12px; border-radius: 10px;
+  background: var(--navy-800); color: #fff; font-size: 1.6rem; font-weight: 600; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); pointer-events: none;
+}
+#key-preview[hidden] { display: none; }   /* likewise */
+/* The link box stays above the keys because the page makes room under them (the padding) and may grow into it (height:
+   auto): the field scrolls up above the keys however tall the status card is. Hiding the Today box moves nothing above
+   or beside the link box; it only keeps the keys from covering the lower half of a list. */
+body.keyboard-open .screen { padding-bottom: 290px; }
+body.keyboard-open { height: auto; min-height: 100vh; }
+body.keyboard-open .schedule { display: none; }
+@media (max-width: 480px) { .keyboard .key { height: 44px; font-size: 1rem; } }
+
+/* Screensaver and door sign: the pickers; the chosen style, background and the schools that are on stay filled in every room
+   state. The door sign's two groups sit under their own labels. */
+.picker { display: flex; flex-wrap: wrap; gap: 10px; }
+.door-section .kicker:not(:first-child) { margin-top: 28px; }
+.picker .button { min-height: 48px; padding: 0 18px; }
+.picker .button[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+/* The room's own pictures on the door sign screen (spec 2026-11-29 door sign photos): a small picture each, eight to a row at 1280 px,
+   so twelve are two rows; the one on the sign has the blue ring the pressed buttons above have as their fill. */
+.own-picture { width: 132px; height: 82px; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: rgba(255, 255, 255, 0.06); cursor: pointer; }
+.own-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.own-picture[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 4px var(--blue-600); }
+.own-picture:disabled { opacity: 0.6; cursor: default; }
+.own-picker[hidden], #own-picker-label[hidden] { display: none; }
+/* Options > Keyboard (spec 2026-10-13, 3.3): the group sits right under the menu's buttons, not at the foot of the screen. */
+.view[data-view="options"] { grid-template-rows: auto auto 1fr; }
+.keyboard-section { align-self: start; margin-top: 12px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Sound and Camera panels (spec 2026-10-08). The Sound strip is the speaker's name over one line: the slider, then the buttons. */
+.device { margin: 0 0 10px; color: var(--periwinkle-300); overflow-wrap: anywhere; }
+.sound-section .note, .camera-section .note, .mic-section .note { overflow-wrap: anywhere; }   /* a refusal can quote a long file path */
+.mic-section { width: 100%; max-width: 900px; }   /* Mic level's screen (spec 2026-10-29): the Sound strip's slider and buttons, with room to read */
+.mic-section .mic-help { flex: 1 1 100%; margin-top: 12px; }
+.sound { display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px; }
+.sound[hidden] { display: none; }   /* the display rule above would otherwise beat the hidden attribute */
+.sound .device { flex: 1 1 100%; margin-bottom: 4px; }
+.sound input[type="range"] { flex: 1 1 260px; width: auto; max-width: 520px; height: 44px; accent-color: var(--blue-600); }
+.sound-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.level { min-width: 3ch; text-align: center; font-size: 1.4rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.camera-grid { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: start; margin-top: 14px; }
+.camera-controls { display: contents; }   /* without the picture the pad and the presets are the grid's two cells, as they always were */
+.camera-left { display: flex; gap: 24px; align-items: center; }
+.camera-right { display: flex; flex-direction: column; align-items: flex-start; }
+.camera-right .presets { margin-top: 0; }
+/* The live picture (spec 2026-11-01, section 3): on the touch Pi the picture takes the left, as large as fits at 16:9 (about 760 by 430 at
+   1280 by 800), and the controls stand in a narrower column on the right. */
+.camera-section:has(.camera-grid[data-picture]) { width: 100%; }
+.camera-grid[data-picture] { grid-template-columns: minmax(0, 1fr) 410px; align-items: start; }   /* 410 px: the pad and the zoom buttons side by side, and nothing wider (Set up's note wraps) */
+.camera-grid[data-picture] .camera-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-width: 0; }
+.camera-grid[data-picture] .camera-right { min-width: 0; max-width: 100%; }
+.camera-view[hidden] { display: none; }
+.picture { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #000;
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+.picture-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; will-change: transform; }
+.picture-img[hidden] { display: none; }
+.picture-words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 16px; text-align: center; font-size: 1.3rem; color: var(--periwinkle-300); }
+.picture-words[hidden] { display: none; }
+.picture-words p { margin: 0; overflow-wrap: anywhere; }
+.arrow-pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); gap: 8px; }
+.arrow-pad .pad { min-height: 64px; padding: 0; font-size: 1.3rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+.zoom-buttons { display: flex; flex-direction: column; gap: 10px; }
+.zoom-buttons .button { touch-action: none; user-select: none; -webkit-user-select: none; }
+.presets { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.presets[hidden] { display: none; }   /* the display rule above would otherwise beat the hidden attribute */
+.presets .button.saved { border-color: var(--blue-600); }
+#preset-save-mode { margin-top: 10px; }
+#frame-people { margin-bottom: 14px; }
+#preset-save-mode[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); }
+.link-button { background: none; border: 0; color: var(--periwinkle-300); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; margin-top: 12px; display: block; }
+.link-button[hidden] { display: none; }   /* likewise */
+.setup { margin-top: 12px; }
+.setup-buttons, .limit-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.limit-buttons[hidden] { display: none; }   /* the display rule above would otherwise beat the hidden attribute */
+.picture-settings { margin-top: 12px; }
+.picture-settings summary { cursor: pointer; padding: 12px 0; font-weight: 600; }   /* a list item still: it keeps its open/close arrow */
+.picture-settings-rows { display: grid; gap: 10px; margin: 4px 0 10px; }
+.picture-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.picture-setting[hidden] { display: none; }   /* the display rule above would otherwise beat the hidden attribute */
+.picture-setting input[type="range"] { flex: 1 1 auto; max-width: 60%; height: 44px; accent-color: var(--blue-600); }   /* as the sound slider */
+.picture-setting input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--blue-600); }
+
+/* TV view (spec 2026-10-13 TV remote and touchpad, section 5): the remote on the table, or the card that comes before it (no TV set up,
+   not paired, no longer accepted). One screen at 1280 by 800, built from the page's own buttons; scoped to the view. A key that wears a
+   colour or a fill says so here with enough weight to win over body[data-state] above (a meeting outlines every button in the page,
+   filled ones too), so the remote looks the same in both modes. */
+.view[data-view="tv"] {
+  --tv-on: #1FA971;
+  grid-template-columns: minmax(0, 1fr);       /* the widest row may not stretch the view past the screen */
+  grid-template-rows: auto minmax(0, 1fr) auto;   /* the head; the remote, or the card that comes before it; the pointer modes */
+  gap: 16px;
+}
+.view[data-view="tv"] .button.quiet { border-color: var(--periwinkle-300); color: #fff; }
+.view[data-view="tv"] .button:active { background: var(--navy-800); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }   /* a darker fill and a 1 px inset, in the frame the finger lands */
+.view[data-view="tv"] .button.primary, .view[data-view="tv"] .button.filled { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+.view[data-view="tv"] .button.primary:hover, .view[data-view="tv"] .button.filled:hover { background: var(--blue-700); border-color: var(--blue-700); }
+.view[data-view="tv"] .button.danger { background: var(--surface-900); border-color: var(--warn-bar); color: #fff; }   /* Power, asked to confirm: amber, as Leave is */
+.view[data-view="tv"] .button.current { border-color: var(--blue-600); background: rgba(27, 82, 229, 0.18); }   /* what the TV is on: the input showing, the sound muted */
+.view[data-view="tv"] .button.refused { border-color: var(--warn-bar); background: rgba(232, 160, 19, 0.2); }   /* the key the TV refused, for a moment: after .current, so that amber wins on a key that is both */
+
+/* The head: Back, then the TV's name and state on one line, and the words of the last refusal under it. */
+.tv-head { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.tv-status { flex: 1 1 auto; min-width: 0; font-size: 0.95rem; color: var(--periwinkle-300); }
+.tv-line { margin: 0; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tv-facts { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.tv-facts strong { color: #fff; font-weight: 600; }
+.tv-sep { margin: 0 0.15em; opacity: 0.55; }   /* the spaces in its text are the rest of the gap */
+.tv-on { color: #fff; }
+.tv-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--tv-on); margin-right: 0.45em; vertical-align: 1px; }
+.button.tv-turn-on { flex: 0 0 auto; min-height: 40px; padding: 0 16px; font-size: 0.95rem; }
+.tv-words { margin: 0; line-height: 1.3; color: #FFD7D5; overflow-wrap: anywhere; }   /* wrapped, never cut: a refusal is what the person needs to read. Two lines of it and the line above fit the 64 px of Back, so the keys below do not move */
+.tv-words[hidden] { display: none; }
+.button.tv-forget-head { flex: 0 0 136px; min-height: 40px; padding: 0 12px; font-size: 0.95rem; text-align: center; }   /* the width of "Forget TV" with its picture; "Tap again to forget the TV" wraps onto two lines in it */
+.button.tv-forget-head.danger { padding: 0 8px; line-height: 1.15; }
+#tv-change { flex-basis: 156px; }
+
+/* The remote: the top keys, then the d-pad with the numbers, or the trackpad in their place. A press is never a selection or a callout. */
+.tv-remote { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; min-height: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tv-remote[hidden] { display: none; }
+.tv-keys, .tv-inputs { grid-row: 1; }   /* placed, not left to auto-placement: the one that is hidden must not move the middle into the row that stretches */
+.tv-middle, .tv-trackpad { grid-row: 2; }
+.tv-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }   /* one row at 1280 by 800; narrower, the groups wrap */
+.tv-keys[hidden], .tv-inputs[hidden] { display: none; }
+.tv-spacer { flex: 1 1 auto; }
+.tv-keys .button:not(.tv-key) { padding: 0 20px; }   /* the words keys (Mute among them), as in the mockup; the square ones keep their 16 px */
+.tv-keys > #tv-power { flex: 0 0 129px; text-align: center; }   /* the width of "Power" with its icon, and no more or less when it asks to confirm: "Tap again to turn off" wraps onto two lines in it, and the keys beside it stay where they are */
+#tv-power.danger { font-size: 0.95rem; line-height: 1.15; padding: 0 8px; }   /* the longer line, "Tap again to", is 97 px of the 109 that are left */
+.tv-group { display: flex; align-items: center; gap: 10px; }
+.tv-group + .tv-group { margin-left: 14px; }
+.tv-group #tv-mute { flex: 0 0 143px; }   /* the width of "Unmute" with its picture: the volume keys beside it do not move when the sound is switched */
+.tv-label { color: var(--periwinkle-300); font-size: 0.95rem; margin-right: 2px; }
+.tv-level { min-width: 58px; text-align: center; font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tv-level.muted { opacity: 0.5; }   /* the level is there, and the sound is not */
+.button.tv-key { min-width: 56px; padding: 0 16px; }
+.tv-sign { font-size: 1.5rem; line-height: 1; font-weight: 400; }
+.no-icons .tv-key[data-icon]::after { content: attr(aria-label); font-size: 0.8rem; }   /* the sprite did not come: a key that was only a picture says its name */
+
+/* Input: the TV's inputs take the top keys' place while the row is open; the one showing carries a check, the room Pi's says whose it is. */
+.tv-inputs { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tv-inputs > .tv-label { margin-right: 6px; }
+.tv-input-list { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.tv-inputs .button.pi { font-weight: 600; }
+.tv-inputs .tv-sub { color: var(--periwinkle-300); font-weight: 400; }
+.tv-input-list .button svg { pointer-events: none; }   /* the pick takes the press, not its check: the check comes off a pick when the TV changes input, and a finger that went down on it would have nothing left to lift on */
+
+/* The middle: the d-pad on the left, the numbers on the right; the columns start and end together. */
+.tv-middle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; }
+.tv-middle[hidden] { display: none; }
+.tv-left, .tv-right { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; min-height: 0; padding: 4px 0; }
+.tv-dpad { position: relative; flex: 0 1 300px; aspect-ratio: 1; min-height: 150px; touch-action: manipulation; }   /* 300 px at 1280 by 800; a shorter column makes it smaller, down to 150 px, and the nav row stays under it instead of running into the row below */
+.tv-disc { display: block; width: 100%; height: 100%; overflow: visible; }
+.tv-sector { fill: var(--tray); stroke: var(--line); stroke-width: 2; cursor: pointer; outline: none; }
+.tv-sector:active { fill: var(--navy-800); }   /* the sector lights while it is pressed */
+.tv-sector:focus-visible { stroke: var(--periwinkle-300); stroke-width: 4; }
+.tv-sector.refused { fill: rgba(232, 160, 19, 0.28); stroke: var(--warn-bar); }
+.tv-sector[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+.tv-ring { fill: none; stroke: var(--line-soft); stroke-width: 10; pointer-events: none; }
+.tv-mark { color: #fff; pointer-events: none; }
+.tv-glyph { display: none; fill: #fff; font-size: 26px; pointer-events: none; }
+.no-icons .tv-glyph { display: inline; }   /* and the disc's arrows, where the sprite did not come */
+.tv-ok {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 38.67%; aspect-ratio: 1; padding: 0; border-radius: 50%;
+  background: var(--navy-800); border: 2px solid var(--line); color: #fff;
+  font: inherit; font-size: 1.4rem; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; touch-action: manipulation;
+}
+.tv-ok:active { background: var(--navy-900); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
+.tv-ok:disabled { opacity: 0.45; cursor: default; }
+.tv-ok:focus-visible { outline: 3px solid var(--periwinkle-300); outline-offset: 2px; }
+.tv-ok.refused { border-color: var(--warn-bar); }
+.tv-nav { display: flex; gap: 10px; }
+.tv-nav .button { padding: 0 clamp(14px, calc(5.8vw - 43px), 26px); }   /* 543 px of row at 26 px of padding; the column is 480 px at 1024 wide and 559 at 1190 */
+
+.tv-numbers { display: grid; grid-template-columns: repeat(3, 84px); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 10px; flex: 0 1 254px; min-height: 150px; }   /* the four rows share what the column has, down to 150 px */
+.view[data-view="tv"] .tv-numbers .button { min-height: 0; padding: 0; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.view[data-view="tv"] .tv-numbers .tv-go { font-size: 1.05rem; }
+.tv-play { display: flex; align-items: center; justify-content: center; gap: 34px; width: 100%; }   /* the whole column, so that the keys are 57 and 52 px wide when it has room, and fewer when it has not */
+.tv-transport, .tv-colours { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tv-transport .button.tv-key { flex: 0 1 57px; min-width: 40px; padding: 0; }
+.view[data-view="tv"] .button.tv-colour { flex: 0 1 52px; min-width: 40px; min-height: 52px; padding: 0; }
+.tv-colour i { display: block; width: 16px; height: 16px; border-radius: 50%; }
+.tv-colour.red i { background: #E5484D; }
+.tv-colour.green i { background: #1FA971; }
+.tv-colour.yellow i { background: #E8C547; }
+.tv-colour.blue i { background: #4C7BF0; }
+
+/* The pointer modes (spec 5.2): the row under the remote, or under a card with Full-screen touchpad alone. The one that is on is filled blue
+   (the .filled of Power, remote.js toggles it). Pointer and Room Pi mouse turn the disc's place into a trackpad over the whole middle, as the
+   mockup's tv-pointer.png has it; the keys above and this row stay where they are. A finger on it is raised and answers within the frame. */
+.tv-modes { grid-row: 3; display: flex; flex-wrap: wrap; gap: 12px; min-height: 56px; }
+.tv-trackpad {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 0; padding: 0 24px; text-align: center;
+  border-radius: 28px; background: var(--tray); border: 2px solid var(--line);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;   /* the browser scrolls, selects and calls out nothing on it */
+}
+.tv-trackpad[hidden] { display: none; }
+.tv-trackpad.touching { background: var(--navy-800); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }   /* a darker fill and a 1 px inset, as every key has */
+.tv-trackpad.armed { border-color: var(--blue-600); }   /* the finger has rested: the next move drags (touchpad.js), in the blue of the mode that is on */
+.tv-lead { margin: 0; font-size: 1.15rem; color: #fff; }
+.tv-how { margin: 0; color: var(--periwinkle-300); font-size: 0.95rem; }
+
+/* The cards: in the remote's place when there is no TV to use. A long list of TVs scrolls inside its card, not the page. */
+.tv-card { grid-row: 2; align-self: start; width: 100%; max-width: 820px; max-height: 100%; min-height: 0; display: flex; flex-direction: column; border-radius: var(--radius); background: var(--surface-800); padding: 30px 32px; }
+.tv-card[hidden] { display: none; }
+.tv-card h2 { margin: 0 0 10px; font-size: 1.45rem; font-weight: 600; }
+.tv-card p { margin: 0 0 16px; color: #E6ECFF; }
+.tv-card-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }   /* (the card is a flex column: the paragraph's 16 px above is the gap) */
+.tv-card-actions:last-child { margin-bottom: 0; }
+.tv-found { min-height: 0; display: flex; flex-direction: column; }
+.tv-found[hidden], .tv-found-list[hidden] { display: none; }
+.tv-card .tv-found-label { margin: 0 0 8px; color: var(--periwinkle-300); font-size: 0.95rem; }
+.tv-found-list { list-style: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto; border-top: 1px solid var(--line-soft); }
+.tv-found-list li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 2px; border-bottom: 1px solid var(--line-soft); }
+.tv-who { min-width: 0; overflow-wrap: anywhere; }
+.tv-addr { color: var(--periwinkle-300); font-variant-numeric: tabular-nums; }
+.tv-tag { color: #fff; background: var(--navy-800); border-radius: 6px; padding: 1px 8px; margin-left: 8px; font-size: 0.85rem; white-space: nowrap; }
+.tv-card .tv-hint { margin: 16px 0 0; color: var(--periwinkle-300); font-size: 0.9rem; }
+.tv-card code { font-family: inherit; color: #fff; }
+.tv-found-list li { align-items: flex-start; padding: 8px 2px; }
+.tv-found-list .tv-who { flex: 1 1 auto; }
+.tv-found-list .tv-addr { margin-left: 8px; font-size: 0.9rem; }
+.tv-found-list .tv-connect { flex: 0 0 auto; min-height: 48px; padding: 0 16px; }
+.tv-mac { font-size: 0.85rem; color: var(--periwinkle-300); }
+.tv-mac summary, .tv-connection summary { cursor: pointer; }
+.tv-mac summary { line-height: 1.3; padding-top: 3px; }
+.tv-connection summary { padding: 5px 0; }
+.tv-mac label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.tv-mac input { width: 220px; max-width: 100%; }
+.tv-connection { flex: 0 0 auto; margin-bottom: 14px; }
+.tv-settings-form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; padding-top: 8px; }
+.tv-code { padding: 0 0 20px; }   /* the code a TV shows at pairing, in the card that waits for it */
+.tv-code[hidden] { display: none; }
+.tv-code input { width: 9em; font-size: 1.3rem; letter-spacing: 0.15em; text-transform: uppercase; }
+.tv-code p { flex-basis: 100%; margin: 0; min-height: 1.2em; }
+.tv-settings-form label[hidden] { display: none; }   /* the laptop input, in a room with no laptop switch */
+.tv-settings-form label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.9rem; }
+.tv-settings-form input, .tv-settings-form select, .tv-mac input {
+  color: #fff; background: var(--surface-900); border: 1px solid var(--periwinkle-300); border-radius: 8px;
+  font: inherit; padding: 10px; min-height: 44px;
+}
+.tv-settings-form input { width: 215px; max-width: 100%; }
+.tv-settings-form .button { min-height: 44px; font-size: 0.95rem; padding: 0 14px; }
+.tv-card #tv-settings-result { margin: 0; font-size: 0.9rem; }
+.tv-connection .tv-hint { margin-top: 8px; }
+#tv-choose .tv-card-actions { margin-bottom: 12px; }
+
+@media (max-width: 1023px) {
+  /* A phone, or a window too small for the fixed screen: the rows stack and the page scrolls. */
+  .tv-head { flex-wrap: wrap; row-gap: 12px; }
+  .tv-keys .tv-spacer { display: none; }
+  .tv-group { flex-wrap: wrap; }
+  .tv-group + .tv-group { margin-left: 0; }
+  .tv-inputs { flex-wrap: wrap; }
+  .tv-inputs .tv-spacer { display: none; }
+  .tv-middle { grid-template-columns: 1fr; gap: 24px; }
+  .tv-dpad { flex: none; width: min(300px, 100%); height: auto; aspect-ratio: 1; min-height: 0; }
+  .tv-numbers { flex: none; min-height: 0; }
+  .view[data-view="tv"] .tv-numbers .button { min-height: 56px; }
+  .tv-nav, .tv-play { flex-wrap: wrap; justify-content: center; }
+  .tv-play { gap: 12px 24px; }
+  .tv-modes { min-height: 0; }
+  .tv-trackpad { min-height: 240px; }   /* the page scrolls here, so the pad is a pad and not a line of words */
+  .tv-card { padding: 22px 20px; }
+}
+
+/* The full-screen touchpad (spec 5.3): over the whole page, header included, with a thin strip that names the target, the switch between the two
+   targets and Done, and a surface with nothing on it to tap by mistake. It sits above the keyboard. A fill that is stated here wins over the meeting
+   state's outline of every button, so the surface looks the same in a call. */
+.touchpad { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--tray); color: #fff; }
+.touchpad[hidden] { display: none; }
+.touchpad-strip { flex: 0 0 auto; display: flex; align-items: center; gap: 18px; padding: 12px var(--gutter); background: var(--surface-900); border-bottom: 1px solid var(--line-soft); }
+.touchpad-name { margin: 0; flex: 1 1 auto; min-width: 0; }
+.touchpad-title { display: block; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+.touchpad-sub { display: block; margin-top: 2px; font-size: 0.85rem; font-weight: 400; color: var(--periwinkle-300); overflow-wrap: anywhere; }
+.touchpad-link { margin: 0; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #FFD7D5; }   /* the connection mark: the socket is down, and the page is trying again */
+.touchpad-link::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--warn-bar); }
+.touchpad-link[hidden] { display: none; }
+.touchpad-switch { flex: 0 0 auto; display: inline-flex; border: 2px solid var(--periwinkle-300); border-radius: var(--radius); overflow: hidden; }
+.touchpad .touchpad-switch .button { min-height: 52px; border: 0; border-radius: 0; background: transparent; color: #fff; }
+.touchpad .touchpad-switch .button[aria-pressed="true"] { background: var(--blue-600); }
+.touchpad #touchpad-done { flex: 0 0 auto; min-height: 56px; background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+.touchpad #touchpad-done:hover { background: var(--blue-700); border-color: var(--blue-700); }
+/* Sign in to Google (Settings, Meetings): the room Pi alone, Type on the TV, Cancel and Done. The keyboard comes up over the surface. */
+.touchpad .touchpad-keys, .touchpad .touchpad-cancel { flex: 0 0 auto; min-height: 56px; background: transparent; border-color: var(--periwinkle-300); color: #fff; }
+.touchpad .touchpad-keys[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); }
+.touchpad .touchpad-keys[hidden], .touchpad .touchpad-cancel[hidden], .touchpad-switch[hidden] { display: none; }
+.touchpad .button:disabled { opacity: 0.55; }
+.keyboard.remote { z-index: 80; }   /* typing on the TV: over the full-screen touchpad, which keeps the screen above it */
+.touchpad-surface {
+  flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--tray);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.touchpad-surface.touching { background: var(--navy-800); }
+.touchpad-surface.armed { box-shadow: inset 0 0 0 2px var(--blue-600); }   /* as the trackpad's: the next move drags */
+.touchpad-how { margin: 0; padding: 0 24px; color: rgba(189, 206, 255, 0.65); text-align: center; line-height: 1.9; white-space: pre-line; pointer-events: none; }   /* 5.6 to 1 on the tray and 4.9 to 1 on the lit surface (the mockup's 0.45 was a sketch: 3.3 to 1) */
+@media (max-width: 1023px) {
+  .touchpad-strip { flex-wrap: wrap; gap: 10px; }
+  .touchpad-name { flex: 1 1 100%; }   /* the title on a line of its own, the switch and Done under it */
+  .touchpad .touchpad-switch .button { padding: 0 14px; }
+  .touchpad #touchpad-done { padding: 0 20px; }
+}
+
+/* Magnify (Ben, 2026-11-22): the pad stands for the TV's whole picture, at its 16:9, and the box in it is the part the TV shows now; what is
+   outside the box is dimmed. The zoom's buttons stand in a column at the pad's right, as the camera's controls stand beside its picture. The
+   pad takes fingers as the touchpad does: the browser scrolls, selects and zooms nothing on it. */
+.magnify-box { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.magnify-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.magnify-pad { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); border: 2px solid var(--line); background: var(--surface-800);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.magnify-window { position: absolute; box-sizing: border-box; border: 3px solid #fff; border-radius: var(--radius-sm); background: rgba(27, 82, 229, 0.30);
+  box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.5); pointer-events: none; }
+.magnify-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.magnify-level { margin: 0; font-size: 3.2rem; font-weight: 600; line-height: 1; color: #fff; }
+.magnify-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.magnify-steps .button { min-height: 72px; padding: 0 12px; }
+.magnify-presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.magnify-presets .button { min-height: 56px; padding: 0; }
+.magnify-side .note, .magnify-side .message { margin: 0; min-height: auto; max-width: none; }
+/* The top bar's button while the TV is magnified: filled, and it says by how much (app.js), so nobody wonders where the rest of the picture went. */
+body[data-state="meeting"] .button.nav.current { background: var(--blue-600); border-color: var(--blue-600); }
+@media (max-width: 899px) { .magnify-grid { grid-template-columns: minmax(0, 1fr); } }   /* a phone, or a tablet stood up: the buttons under the pad */
+@media (max-width: 640px) { #open-magnify { order: 1; } }   /* a phone's bar holds the clock, Touchpad and TV in one row and no more: Magnify goes under them, at the right */
+/* While the bar also holds the warning of the next booking, the kiosk's one row has no room for the word: the button is its picture alone, a
+   square (it is named for a screen reader, app.js), and the warning gives up the square's width and its gap (84 px, 8 of its 40 ch). So the
+   room's name and place have the width they had before there was a Magnify, the bar keeps its height, and the meeting screen under it its place. */
+@media (min-width: 1024px) {
+  .top:has(.next-warning:not([hidden])) #open-magnify { width: 64px; padding: 0; }
+  .top:has(.next-warning:not([hidden])) #open-magnify span { display: none; }
+  .top:has(#open-magnify:not([hidden])) .next-warning { max-width: 32ch; }
+}
+
+/* Viewport layouts (spec 2026-10-12, section 3). Last in the file, so they override the rules above. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  /* The fixed screen (the kiosk lays out at 1280 by 800): no page scrolling; only the bookings and the upcoming list
+     scroll, inside their boxes. Below 1024 by 700 (a 2 times scale, a phone, a short window) the page scrolls instead
+     of cutting a screen off. */
+  body { height: 100vh; overflow: hidden; }
+  /* A last resort, not a layout: a screen that does not fit (a long refusal, a short wide window) scrolls under the
+     top bar instead of being cut off. At 1280 by 800 nothing does, which the fit tests check. */
+  .screen { min-height: 0; overflow-y: auto; }
+  .view { height: 100%; min-height: 0; }
+  .schedule, .upcoming-box, .list-box { min-height: 0; }
+  .schedule .events, .upcoming-box .events { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  /* Get started over a Today list (a calendar was connected before the room's first call): each row keeps to its first line, so
+     that the bookings under it keep room to be read. What a row is needed for is still said in the line over the rows, and in
+     full wherever the page scrolls (a phone). */
+  .schedule:not(.setup-only) .setup-why { display: none; }
+  .schedule:not(.setup-only) .setup-item { min-height: 48px; padding: 6px 16px; }
+  .list-scroll, .list-box .chat { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }   /* as tall as the rows, and no taller than the screen has left: the heading above it stays put */
+  /* A title can run to a hundred characters: three lines of headline at most, so the link box stays on the screen.
+     The full title is in the Today list, and in the detail line when the booking is the next one. */
+  .headline { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  /* A Settings page longer than the screen (Meetings, with its lists) scrolls in its own box under the head, as the bookings do */
+  .view[data-view="settings"] .settings-page { height: 100%; min-height: 0; overflow-y: auto; padding-right: 8px; }
+  /* Check and Logs fill the page, and their block takes what the screen has left: the lines scroll inside it */
+  .tool-page { height: 100%; }
+  .tool-output { max-height: none; }
+}
+@media (min-width: 1024px) {
+  /* Options' six (Camera framing, Mic level, Screensaver, Door sign, TV and Settings) three and three, the same height as when there were four two
+     by two: a third row would not fit the kiosk's 800 px. */
+  .view[data-view="options"] .menu { grid-template-columns: repeat(3, minmax(220px, 380px)); }
+  /* With Report a problem (spec 2026-12-08) there are seven: four and three, still two rows */
+  .view[data-view="options"] .menu:has(#open-report) { grid-template-columns: repeat(4, minmax(200px, 300px)); }
+  /* Mute and Remove side by side: a person with no Mute leaves its room empty, and the marks end in one column. The room's own row has no buttons and
+     leaves all of it empty, in a list that has buttons. Remove keeps the width of its second-tap words, so that nothing in the row moves under a finger
+     when it asks (a tap aimed at Mute, a moment after a mis-tap on Remove, would otherwise land on the ask). */
+  #participant-list .row-actions:not(:empty) { min-width: 24rem; justify-content: flex-end; }
+  #participant-list:has(.row-actions:not(:empty)) .row-actions:empty { min-width: 24rem; }   /* (a rule of its own: an engine without :has() drops the rule it is in, and the one above is not to go with it) */
+  #participant-list .row-actions .button.remove { min-width: 16rem; }
+  /* Pin (anyone's, before Mute and Remove) keeps the width of Unpin. A list with Pin keeps room for it too, in every row, so the marks still end in
+     one column; a list whose only button is Pin (a participant's) keeps room for Pin alone. */
+  #participant-list .row-actions .button.person-pin { min-width: 8.5rem; }
+  #participant-list:has(.button.person-pin) .row-actions:is(:empty, :not(:empty)) { min-width: calc(32.5rem + 8px); }
+  #participant-list:has(.button.person-pin):not(:has(.button.remove)) .row-actions:is(:empty, :not(:empty)) { min-width: 8.5rem; }
+  .host-actions .button.danger, .host-actions .button.ask { min-width: 23rem; }   /* End keeps the width of its longer words: the shorter ones would fit on the line above at 1280 by 800, and the button would jump from under the finger */
+}
+@media (min-width: 1024px) and (min-height: 700px) and (max-height: 760px) {
+  /* The fixed screen at its lowest (1024 by 700, 1280 by 720): the middle of the TV view gives way, so that nothing reaches into the row of pointer
+     modes under it, with a row of inputs open or a refusal of several lines in the head. The rows and the modes take 48 px of height and the
+     columns lose their gap and padding; the d-pad and the number pad then have the height that is left, to their floors above. */
+  .tv-left, .tv-right { gap: 10px; padding: 0; }
+  .tv-modes { min-height: 48px; }
+  .tv-modes .button, .tv-nav .button, .tv-transport .button.tv-key, .view[data-view="tv"] .button.tv-colour { min-height: 48px; }
+  .tv-numbers { gap: 8px; }
+  /* The cards' hint under a list of TVs repeats the guide and took the room of a row and a half: the list is what the person came for, and it
+     scrolls in its card, so while one is shown the hint goes (it is back with no list: it is the card's instruction). */
+  .tv-card:has(.tv-found:not([hidden])) .tv-hint { display: none; }
+}
+@media (max-width: 1023px) {
+  /* A phone: one column. */
+  .top:has(#open-tv-remote:not([hidden])) { flex-wrap: wrap; row-gap: 12px; }
+  .top:has(#open-tv-remote:not([hidden])) .top-right { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+  .participant { flex-wrap: wrap; }   /* a row of a name, its marks and two buttons is wider than the screen: the name takes a line, and the marks and the buttons the next */
+  .participant .name { flex-basis: 100%; }
+  .participant .marks { flex: 1 1 auto; justify-content: flex-start; }
+  .participant .row-actions { flex-wrap: wrap; justify-content: flex-end; min-width: 0; max-width: 100%; }   /* Pin, Mute and Remove are wider than a phone's row: they wrap, never past its edge */
+  .view[data-view="idle"] { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "now" "link" "schedule"; }
+  .menu { grid-template-columns: 1fr; }
+  .view[data-view="options"] .button.menu-item { min-height: 120px; }   /* six in one column: a portrait tablet's 1280 px still holds them and Key click */
+  .camera-grid { grid-template-columns: 1fr; gap: 24px; }   /* the pad, then the presets: two columns need about 800 px */
+  .camera-left { flex-wrap: wrap; }
+  /* The next-booking warning: overflow-wrap: anywhere lets it shrink to one letter, so its width is not left to what a
+     shared row has spare. While it shows, the right side of the bar drops under the name onto a line of its own, the
+     width of the bar, and the warning takes a row of that line: the full width of the bar up to a screen about 430 px
+     wide, and above that its own cap of 40ch (about 400 px), whatever the room is called. A bar without the warning
+     keeps its one row; the kiosk's bar is not touched. */
+  .top:has(.next-warning:not([hidden])) { flex-wrap: wrap; row-gap: 12px; }
+  .top:has(.next-warning:not([hidden])) .top-right { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+  .top:has(.next-warning:not([hidden])) .next-warning { flex: 1 1 100%; }
+}
+
+/* The screen ignores taps while it settles after its layout has moved, or after the view has changed in a meeting (app.js, settle): the whole
+   screen, not the meeting screen alone, as a thumb aimed at one lands on the other. */
+body.settling .screen { pointer-events: none; }
+
+/* The booking steps (booking.js, spec 2026-10-25): a view of the idle mode, a day, its open start times, then a name and a length. */
+.booking { display: grid; gap: 16px; }
+.booking [hidden] { display: none !important; }   /* the steps hide what is not theirs to show; their own display rules would otherwise win */
+.bk-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.bk-title { margin: 0; font-size: 1.8rem; font-weight: 600; }
+.bk-days { display: flex; flex-wrap: wrap; gap: 10px; }
+.bk-day { flex-direction: column; align-items: flex-start; gap: 0; min-width: 5.5rem; padding: 8px 16px; }
+.bk-day[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+.bk-date { font-size: 0.85rem; font-weight: 400; opacity: 0.85; }
+.bk-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 10px; max-height: 50vh; overflow-y: auto; }
+.bk-time { justify-content: center; padding: 12px 8px; font-variant-numeric: tabular-nums; }
+.bk-note { margin: 0; color: var(--periwinkle-300); }
+.bk-note:empty { display: none; }
+.bk-form { display: grid; gap: 16px; max-width: 36rem; }
+.bk-when { margin: 0; font-size: 1.4rem; font-weight: 600; }
+.bk-label { display: grid; gap: 6px; color: var(--periwinkle-300); font-weight: 600; }
+.bk-name, .bk-length { font: inherit; font-size: 1.2rem; color: inherit; background: transparent; border: 2px solid var(--periwinkle-300); border-radius: var(--radius-sm, 8px); padding: 12px 14px; }
+.bk-length option { color: var(--ink-900, #1C2024); background: #fff; }
+.bk-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.bk-error { margin: 0; color: #FFB4B6; }
+.bk-error:empty { display: none; }
+.bk-done { margin: 0; font-size: 1.4rem; font-weight: 600; max-width: 40ch; }
+.button.armed { background: var(--surface-900); border-color: var(--warn-bar); }
+/* The meeting screen as a control deck (Ben, 2026-10-25): the meeting's card on the left (what the room is doing, the time in the call in large
+   type, who is in it, the chat that waits, whether the room is host, and Leave at its foot), and on the right a dialog's card when Zoom has one,
+   the controls as tiles, the second row's buttons under them, and a dock of the room's sound, Camera and Upcoming meetings at the foot. The top
+   bar keeps Touchpad and TV; its small "In a meeting" and time give way to the card's on this screen. A narrow screen stacks the two columns. */
+body[data-view="meeting"] .top .meeting-state, body[data-view="meeting"] .top .meeting-elapsed { display: none; }
+.view[data-view="meeting"] [hidden] { display: none !important; }   /* what the screen hides (the second row under the reaction row, a card that is not up) stays hidden whatever the deck's own display rules say */
+.view[data-view="meeting"] { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 22px;
+                              align-content: stretch; align-items: stretch; min-height: 100%; }   /* the screen's height: Leave and the dock keep to its foot whatever a notice or a dialog's card asks */
+.meeting-hero { display: flex; flex-direction: column; gap: 14px; padding: 26px; border-radius: 22px; background: var(--surface-800); min-width: 0; }
+.meeting-live { display: flex; align-items: center; gap: 10px; margin: 0; }
+.live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--slate-500); flex: none; }
+.meeting-hero[data-live="yes"] .live-dot { background: #1FA971; }
+.view[data-view="meeting"] #meeting-detail { font-size: 1.6rem; font-weight: 600; line-height: 1.2; color: #fff; overflow-wrap: anywhere; }
+.meeting-clock { margin: 0; font-size: 3.6rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.meeting-clock:empty, .meeting-facts:empty { display: none; }
+.meeting-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: #D1D5DB; }
+.meeting-facts li { display: flex; align-items: center; gap: 10px; }
+.meeting-facts .icon { width: 1.25em; height: 1.25em; flex: none; color: var(--periwinkle-300); }
+.meeting-leave { margin-top: auto; }
+.meeting-leave:empty { display: none; }
+.meeting-leave .button { width: 100%; min-height: 76px; font-size: 1.3rem; justify-content: center; }
+body[data-state="meeting"] .meeting-leave .button.danger { background: #E5484D; border-color: #E5484D; color: #fff; }
+body[data-state="meeting"] .meeting-leave .button.danger:hover { background: #CE2C31; border-color: #CE2C31; }
+.meeting-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.meeting-main .actions.meeting-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 0; }
+.meeting-main .meeting-actions .button { min-height: 112px; padding: 16px 20px; border-radius: 20px; flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left; font-size: 1.2rem; }
+.meeting-main .meeting-actions .button .icon { width: 1.6em; height: 1.6em; }
+body[data-state="meeting"] .meeting-main .meeting-actions .button { background: var(--surface-800); border-color: #374151; }
+body[data-state="meeting"] .meeting-main .meeting-actions .button:hover { background: #273244; }
+/* A microphone that is muted and a camera that is off (Ben, 2026-11-22): the whole tile is red, as Zoom's and Meet's own buttons are,
+   and says so in words at its corner. The label under it still says what a tap does. On, the tile is as the others. */
+.meeting-main .meeting-actions .button { position: relative; }
+.meeting-main .meeting-actions .button[data-badge]::after { content: attr(data-badge); position: absolute; top: 14px; right: 14px; padding: 3px 10px; border-radius: 999px;
+  background: #fff; color: #A3160B; font-size: 0.72rem; font-weight: 600; line-height: 1.5; text-transform: uppercase; white-space: nowrap; }
+body[data-state="meeting"] .meeting-main .meeting-actions .button.off { background: #B42318; border-color: #FDA29B; }
+body[data-state="meeting"] .meeting-main .meeting-actions .button.off:hover { background: #912018; }
+.meeting-main .actions.meeting-secondary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.meeting-main .meeting-secondary .button { min-height: 56px; padding: 0 12px; justify-content: center; white-space: nowrap; }
+.meeting-main #reaction-row, .meeting-main #layout-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* in the second row's place, in its two rows: the dock under it does not move, and nothing settles */
+/* The camera's quick controls (Ben, 2026-11-09), between the call's buttons and the dock, in the room they leave at the table's 1280 by 800:
+   Frame people and the presets two by two with the camera's last words under them, the arrows, the zoom. Gone while the laptop has the camera,
+   and while Meet's box is up, which needs the room, and an answer first. */
+.meeting-camera { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px 14px;
+                  border-radius: 20px; background: var(--surface-800); }
+.meeting-camera[hidden], body[data-laptop="on"] .meeting-camera, .meeting-main:has(#meeting-dialog:not([hidden])) .meeting-camera { display: none; }
+.meeting-camera-views { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.meeting-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.meeting-views .button { min-height: 56px; padding: 0 12px; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meeting-views .button.saved { border-color: var(--blue-600); }
+.meeting-camera .note { margin: 0; min-height: 1.2em; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meeting-pad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 6px; }
+.meeting-pad .pad { min-height: 46px; font-size: 1.1rem; }
+.meeting-zoom { display: grid; grid-template-rows: repeat(2, 66px); gap: 6px; }
+.meeting-zoom .button { width: 64px; min-height: 66px; padding: 0; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* The dock: the device's name (or why there is no sound) with Camera and Upcoming meetings beside it, then the volume slider and its buttons. The
+   Sound strip's parts take their places in the dock's grid (display: contents), so the strip keeps its markup and its script (devices.js). */
+.meeting-dock { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "device device mic-open menu" "slider buttons buttons buttons";
+                align-items: center; gap: 10px 18px; padding: 14px 18px; border-radius: 20px; background: var(--surface-800); }
+.meeting-dock .sound-section, .meeting-dock .sound:not([hidden]) { display: contents; }
+.meeting-dock .sound-section > .kicker { display: none; }   /* the device's name says what the strip is */
+.meeting-dock #sound-note { grid-area: device; margin: 0; }
+.meeting-dock .sound .device { grid-area: device; margin: 0; font-size: 0.9rem; color: var(--periwinkle-300); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meeting-dock #volume-slider { grid-area: slider; width: 100%; max-width: none; }
+.meeting-dock .sound-buttons { grid-area: buttons; flex-wrap: nowrap; margin: 0; }
+.meeting-dock .menu { grid-area: menu; display: flex; justify-content: flex-end; gap: 12px; width: auto; }
+.view[data-view="meeting"] .meeting-dock .button.menu-item { min-height: 56px; font-size: 1rem; padding: 0 18px; }
+/* Mic level's way in (spec 2026-10-29): on the speaker's line, before Camera and Upcoming meetings, which keep the dock's right */
+.meeting-dock #open-mic { grid-area: mic-open; }
+.view[data-view="meeting"] .meeting-dock #open-mic { min-height: 56px; font-size: 1rem; padding: 0 18px; }
+@media (max-width: 900px) {
+  .view[data-view="meeting"] { grid-template-columns: minmax(0, 1fr); }   /* a tablet stood up, or a phone: the card over the controls */
+  .meeting-camera { display: none; }   /* no room under the stacked deck: the dock's Camera opens the same controls */
+  .meeting-clock { font-size: 2.6rem; }
+}
+@media (max-width: 640px) {
+  .meeting-main .actions.meeting-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .meeting-main .meeting-secondary .button { white-space: normal; }
+  .meeting-dock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "device" "slider" "buttons" "mic-open" "menu"; }
+  .meeting-dock .sound-buttons, .meeting-dock .menu { flex-wrap: wrap; justify-content: flex-start; }
+  .meeting-dock .sound-buttons .button, .meeting-dock .menu .button { flex: 1 1 auto; justify-content: center; }
+  .meeting-dock #open-mic { justify-content: center; }
+  /* A tile on a phone is a button like the others, its symbol beside its words, one to a row: a label that wraps under a symbol grows the tile. */
+  .meeting-main .actions.meeting-actions { grid-template-columns: minmax(0, 1fr); }
+  .meeting-main .meeting-actions .button { min-height: 64px; padding: 0 20px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
+  .meeting-main .meeting-actions .button[data-badge]::after { top: 50%; transform: translateY(-50%); }   /* the tile is a row there: the badge at its right end */
+}
+
+/* Laptop mode (spec 2026-10-27): the idle card is the Laptop screen; joining by link waits for the MeetUp to come back. */
+body[data-laptop="on"] .link { display: none; }
+
+/* Settings (spec 2026-10-29, settings.js): the PIN pad, then the menu of pages under a bar with Back, the page's name, the minutes left and Lock. */
+.pin-host { width: 100%; }
+.pin { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: start; width: 100%; max-width: 1000px; }
+.pin-title { margin: 0; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.pin-hint { margin: 10px 0 0; color: var(--periwinkle-300); max-width: 40ch; }
+.pin-hint:empty { display: none; }
+.pin-dots { display: flex; gap: 14px; min-height: 18px; margin: 28px 0 0; }   /* a dot for each digit typed: the row keeps its height when it has none */
+.pin-dots .dot { width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 108px); gap: 12px; }
+.pin-pad .button { min-height: 76px; padding: 0; font-size: 1.6rem; }
+.pin-pad .button.pin-word { font-size: 1.05rem; }
+.settings-head { display: flex; align-items: center; gap: 20px; width: 100%; }
+.settings-title { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 1.6rem; font-weight: 600; overflow-wrap: anywhere; }
+.settings-time { margin: 0; color: var(--periwinkle-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#settings-lock { min-height: 64px; }
+.menu.settings-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }   /* the thirteen pages, four to a row */
+.settings-menu .button.menu-item { min-height: 112px; font-size: 1.2rem; }
+.menu.settings-menu[hidden], .settings-page[hidden] { display: none; }
+/* Security's HTTPS part (settings.js, spec 2026-11-29): in the pad's block, under its words and beside its keys, so that the page
+   shows all of it at once on the table screen. */
+.pin.with-more > .pin-words { grid-column: 1; grid-row: 1; }
+.pin.with-more > .pin-pad { grid-column: 2; grid-row: 1 / span 2; }
+.pin.with-more > .https-card { grid-column: 1; grid-row: 2; align-self: end; }
+.https-card { min-width: 0; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.https-title { margin: 0 0 4px; font-size: 1.1rem; font-weight: 600; }
+.https-state, .https-print, .https-detail { margin: 0 0 4px; overflow-wrap: anywhere; }
+.https-card[data-secure="no"] .https-state { color: #FFE2A8; }
+.https-print { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.9rem; word-spacing: 0.2em; }
+.https-print:empty, .https-detail:empty { display: none; }
+.https-detail { font-size: 0.9rem; max-width: none; }
+.https-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.https-actions .button { min-height: 52px; padding: 0 18px; }
+.https-actions .button.confirm { border-color: var(--warn-bar); }
+.https-actions .button[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+.https-message { margin-top: 8px; max-width: none; }
+.settings-page { width: 100%; min-height: 0; }
+.settings-soon { margin: 0; font-size: 1.4rem; color: var(--periwinkle-300); }
+/* A Settings page that edits the config (settings-form.js): a row for each setting, its name on the left and its field on the right with
+   a line of help and, when the agent refuses the value, why; then Save, Restart now and what came of it. */
+.settings-form { display: grid; gap: 16px; width: 100%; max-width: 1040px; }
+.settings-banner { margin: 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--warn-fill); color: var(--ink-900); border-left: 6px solid var(--warn-bar); }
+.settings-banner[hidden] { display: none; }
+.settings-loading { margin: 0; color: var(--periwinkle-300); }
+.settings-loading.settings-unavailable { font-size: 1.4rem; }
+.settings-absent { font-size: 1.4rem; max-width: 46rem; }   /* what this room computer cannot have (the laptop switch on a PC) */
+.setting-rows { display: grid; gap: 14px; }
+.setting-row { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 6px 24px; align-items: start; }
+.setting-row[hidden] { display: none; }   /* a setting shown only for another's value (the Microsoft 365 ones): the display rule above would beat the attribute */
+.setting-label { padding-top: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.setting-body { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.setting-input {
+  width: 100%; max-width: 560px; min-height: 52px; padding: 10px 12px;
+  color: #fff; background: var(--surface-800); border: 1px solid var(--periwinkle-300); border-radius: var(--radius-sm); font: inherit;
+}
+.setting-input.setting-number, .setting-input.setting-time { max-width: 200px; }
+select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); outline-offset: 2px; }
+.setting-row.refused .setting-input { border-color: #FFD7D5; }
+.setting-help { margin: 0; font-size: 0.9rem; color: var(--periwinkle-300); max-width: 60ch; }
+.setting-error { margin: 0; color: #FFD7D5; font-size: 0.95rem; max-width: 60ch; }
+.setting-error:empty { display: none; }
+.button.setting-switch { min-width: 120px; min-height: 52px; }
+.button.setting-switch[aria-checked="true"] { background: var(--blue-600); border-color: var(--blue-600); }
+.setting-choices, .setting-lines { display: flex; flex-wrap: wrap; gap: 10px; }
+.setting-lines { flex-direction: column; width: 100%; max-width: 560px; }
+.setting-line { display: flex; gap: 10px; }
+.button.setting-choice, .button.setting-add, .button.setting-remove { min-height: 52px; padding: 0 18px; }
+.button.setting-choice[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); }
+.setting-list { display: grid; gap: 10px; justify-items: start; width: 100%; }
+/* A key file's row (settings-pages.js): what the key is, then Upload, From USB stick (and Type the keys), the stick's files or the typed
+   keys under them when asked for, and a refusal last. */
+.setting-credential { position: relative; display: grid; gap: 10px; justify-items: start; width: 100%; }   /* relative: its hidden file field stays inside it, not at the screen's foot */
+.credential-summary { margin: 12px 0 0; overflow-wrap: anywhere; }
+.setting-credential.credential-problem .credential-summary { color: #FFD7D5; }
+.credential-actions, .credential-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.credential-list[hidden], .credential-typed[hidden] { display: none; }
+.credential-list .note { margin: 0; max-width: 60ch; }
+.credential-typed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; width: 100%; max-width: 720px; }
+.button.credential-upload, .button.credential-usb, .button.credential-type, .button.credential-pick,
+.button.credential-save-typed { min-height: 52px; padding: 0 18px; }
+.button.credential-pick { max-width: 100%; overflow-wrap: anywhere; }
+/* The Google sign-in's row (settings-pages.js): signed in as whom, then Sign in to Google (or the room's folder to use, when it has none). */
+.setting-signin { display: grid; gap: 10px; justify-items: start; width: 100%; }
+.signin-status { margin: 12px 0 0; overflow-wrap: anywhere; }
+.signin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.button.signin-start, .button.signin-setup { min-height: 52px; padding: 0 18px; }
+.button.signin-start[hidden], .button.signin-setup[hidden] { display: none; }
+.signin-message.ok { color: #fff; }   /* "Signed in as …": the row's pale red is for what went wrong */
+/* A group of a page's settings (Meeting notes on AI & dashboard): its heading, and what it does in this version */
+.setting-group { display: grid; gap: 6px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--surface-800); }
+.setting-group-title { margin: 0; font-size: 1.3rem; }
+.setting-group-words { margin: 0; max-width: 72ch; color: var(--periwinkle-300); }
+/* Under a page's form (the Laptop switch's Test the switch, Meeting notes' Check) */
+.settings-after { margin-top: 28px; gap: 10px; justify-items: start; }
+.settings-after .kicker, .settings-after .setting-help { margin: 0; }
+.button.laptop-test { min-height: 60px; }
+.laptop-test-result p { margin: 0; overflow-wrap: anywhere; }
+.laptop-test-result .laptop-test-verdict { font-weight: 600; }
+.laptop-test-result.failed .laptop-test-verdict { color: #FFD7D5; }
+.laptop-test-line { color: var(--periwinkle-300); font-size: 0.95rem; }
+.button.notes-check { min-height: 60px; }
+.notes-check-result { display: grid; gap: 10px; max-width: 72ch; }
+.notes-check-result p { margin: 0; overflow-wrap: anywhere; }
+.notes-check-verdict, .notes-service-title { font-weight: 600; }
+.notes-check-result.failed .notes-check-verdict, .notes-service.failed .notes-service-title { color: #FFD7D5; }
+.notes-service { display: grid; gap: 2px; }
+.notes-service-where, .notes-service-line { color: var(--periwinkle-300); font-size: 0.95rem; }
+/* Settings › Check and Logs (settings-tools.js): a row of buttons over a block that scrolls inside itself, so the page fits the screen */
+.tool-page { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 1180px; min-height: 0; }
+.tool-bar { display: flex; flex-wrap: wrap; gap: 10px; flex: 0 0 auto; }
+.tool-bar .button { min-height: 60px; padding: 0 18px; }
+.tool-bar .button[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); }
+.tool-note { margin: 0; color: var(--periwinkle-300); }
+/* Settings > Door sign pictures (settings-pictures.js): what is taken, Add pictures with the count and the answer beside it, then the
+   pictures as tiles, six to a row, each a button that puts it on the sign with Remove under it. Twelve tiles are two rows, which fit
+   1280 by 800 under the bar. */
+.pictures-page { gap: 12px; }
+.pictures-bar { align-items: center; gap: 10px 18px; }
+.pictures-count { margin: 0; color: var(--periwinkle-300); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pictures-message { margin: 0; flex: 1 1 16rem; min-width: 0; max-width: none; overflow-wrap: anywhere; }
+.pictures-message.ok { color: #fff; }
+.pictures-elsewhere[hidden] { display: none; }
+.pictures-refusals:empty { display: none; }
+.pictures-refusals p { margin: 0; max-width: none; overflow-wrap: anywhere; }
+.pictures-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.pictures-none { grid-column: 1 / -1; font-size: 1.2rem; }
+.picture-tile { display: grid; gap: 6px; min-width: 0; }
+.picture-use { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: rgba(255, 255, 255, 0.06); cursor: pointer; }
+.picture-use img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.picture-use[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 4px var(--blue-600); }
+.picture-use:disabled { opacity: 0.6; cursor: default; }
+.picture-mark { position: absolute; left: 6px; bottom: 6px; padding: 2px 10px; border-radius: 999px; background: var(--blue-600); color: #fff; font-size: 0.85rem; font-weight: 600; }
+.button.picture-remove { min-height: 44px; padding: 0 10px; font-size: 0.95rem; }
+.check-verdict { margin: 0; min-height: 1.5em; font-weight: 600; overflow-wrap: anywhere; }
+.check-verdict.failed { color: #FFD7D5; }
+.tool-output {
+  flex: 1 1 auto; min-height: 120px; max-height: 60vh; overflow: auto; margin: 0; padding: 12px 14px;
+  color: #fff; background: var(--surface-800); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+  font-family: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace; font-size: 0.9rem; line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.tool-output[hidden] { display: none; }
+.logs-list { display: grid; align-content: start; gap: 2px; white-space: normal; }
+.log-entry { display: grid; grid-template-columns: max-content 6.5em minmax(0, 1fr); gap: 0 14px; padding: 3px 0; border-bottom: 1px solid var(--line-soft); }
+.log-time { color: var(--periwinkle-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.log-level { color: var(--periwinkle-300); }
+.log-text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.log-entry[data-level="warning"] .log-level { color: var(--warn-bar); }
+.log-entry[data-level="error"] .log-level, .log-entry[data-level="critical"] .log-level,
+.log-entry[data-level="error"] .log-text, .log-entry[data-level="critical"] .log-text { color: #FFD7D5; }
+.logs-list .button.logs-more { justify-self: start; min-height: 52px; margin-top: 10px; padding: 0 18px; font-family: var(--font); }
+.logs-list .tool-note, .logs-list .setting-error { margin: 10px 0 0; font-family: var(--font); }
+@media (max-width: 699px) {
+  .log-entry { grid-template-columns: max-content minmax(0, 1fr); }
+  .log-text { grid-column: 1 / -1; }
+}
+/* Settings › Software (settings-software.js): a card per device. The TV Pi's: its name with Restart room software and Reboot, the version,
+   the newest and the changes between (a list that scrolls inside itself), what came of the last update, Update, and its progress lines. */
+.software-page { gap: 16px; }
+.software-card { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 16px 18px; border: 1px solid var(--line-soft);
+                 border-radius: var(--radius-sm); background: var(--surface-800); }
+.software-card[hidden], .software-card [hidden], .software-devices[hidden] { display: none; }
+.software-card:not(.unavailable) { flex: 1 1 auto; }
+.software-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.software-title { margin: 0; flex: 1 1 auto; font-size: 1.3rem; font-weight: 600; }
+.software-actions, .software-update-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.software-actions .button, .software-update-row .button { min-height: 60px; padding: 0 18px; }
+.button.software-reboot.confirm { background: var(--warn-fill); border-color: var(--warn-bar); color: var(--ink-900); }
+.software-version, .software-newest { margin: 0; overflow-wrap: anywhere; }
+.software-version { font-weight: 600; }
+.software-version.settings-unavailable { font-size: 1.4rem; font-weight: 400; color: var(--periwinkle-300); }
+.software-newest { color: var(--periwinkle-300); }
+.software-newest.software-current { color: #fff; }
+.software-changes, .software-progress { flex: 0 1 auto; min-height: 48px; max-height: 26vh; overflow-y: auto; margin: 0; padding: 8px 12px;
+                                        border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: var(--surface-900); }
+.software-changes { list-style: none; display: grid; align-content: start; gap: 4px; }
+.software-change { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 12px; overflow-wrap: anywhere; }
+.software-change-id { color: var(--periwinkle-300); font-family: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace; }
+.software-change.software-more { display: block; color: var(--periwinkle-300); }
+.software-progress { padding-left: 2.2em; max-height: 20vh; }
+.software-line { overflow-wrap: anywhere; }
+.software-notice { overflow-wrap: anywhere; }
+.software-notice.ok { background: var(--surface-900); color: #fff; border-left-color: var(--blue-600); }
+.software-update-row .message { margin: 0; }
+.software-update-row .message.ok { color: #fff; }
+.software-devices { display: grid; gap: 16px; }
+/* Update all over the cards; the devices that check in (settings-devices.js): their cards as the TV Pi's, a line for when each last
+   checked in and one for the job under way; Devices waiting to join, each with Allow and Refuse */
+.software-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; flex: 0 0 auto; }
+.software-bar[hidden], .software-device[hidden] { display: none; }
+.software-bar .button { min-height: 60px; padding: 0 18px; }
+.software-bar .message { margin: 0; }
+.software-bar .message.ok { color: #fff; }
+.software-device { display: grid; gap: 16px; }
+.software-stopped { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; flex: 0 0 auto; }
+.software-stopped[hidden] { display: none; }
+.software-stopped .note { margin: 0; }
+.software-stopped .button { min-height: 60px; padding: 0 18px; }
+.software-page:has(.device-card, .software-waiting) .software-card:not(.unavailable) { flex: 0 0 auto; }   /* several cards: the page scrolls, no card squeezed */
+.software-page:has(.device-card, .software-waiting) { height: auto; }
+.device-name { margin-left: 12px; font-size: 1rem; font-weight: 400; color: var(--periwinkle-300); }
+.device-seen, .device-job { margin: 0; overflow-wrap: anywhere; }
+.device-seen { color: var(--warn-bar); }
+.device-seen.online { color: var(--periwinkle-300); }
+.device-job { color: #fff; }
+.button.device-reboot.confirm, .button.device-forget.confirm, .button.waiting-refuse.confirm { background: var(--warn-fill); border-color: var(--warn-bar); color: var(--ink-900); }
+.software-waiting .note { margin: 0; }
+.waiting-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.waiting-device { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.waiting-what { display: grid; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.waiting-title { font-weight: 600; }
+.waiting-detail { color: var(--periwinkle-300); }
+.waiting-device .button { min-height: 60px; padding: 0 18px; }
+/* Settings › Network (settings-network.js): a card per device, as Software's: how it is connected, the last change, Change Wi-Fi (the
+   networks in range, a password, Join) and Forget (the networks it knows). The page scrolls inside its box; no card is squeezed. */
+.network-page { gap: 16px; height: auto; }
+.network-cards { display: grid; gap: 16px; }
+.network-card.software-card { flex: 0 0 auto; }
+.network-card .software-version.settings-unavailable { font-size: 1.4rem; font-weight: 400; color: var(--periwinkle-300); }
+.network-stopped { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.network-stopped[hidden], .network-card [hidden] { display: none; }
+.network-stopped .note { margin: 0; }
+.network-stopped .button { min-height: 60px; padding: 0 18px; }
+.network-panel, .network-forgets { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+                                   background: var(--surface-900); }
+.network-panel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.network-panel-bar .button, .network-join .button, .network-forgets .button { min-height: 60px; padding: 0 18px; }
+.network-scan-note { margin: 0; }
+.network-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 30vh; overflow-y: auto; }
+.network-list.network-saved { max-height: none; }
+.network-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.network-saved .network-item { justify-content: space-between; padding: 4px 0; border-top: 1px solid var(--line-soft); }
+.button.network-choice { display: flex; flex: 1 1 auto; justify-content: space-between; align-items: center; gap: 4px 16px; min-height: 56px;
+                         padding: 0 16px; text-align: left; flex-wrap: wrap; }
+.button.network-choice.chosen { background: var(--blue-600); border-color: var(--blue-600); }
+.network-name { font-weight: 600; overflow-wrap: anywhere; }
+.network-detail { color: var(--periwinkle-300); font-weight: 400; }
+.network-choice.chosen .network-detail { color: #fff; }
+.network-join { display: grid; gap: 10px; }
+.network-join-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.network-label { display: grid; gap: 6px; }
+.network-password-row { display: flex; gap: 10px; align-items: center; }
+.network-password-row .setting-input { flex: 1 1 auto; min-width: 0; }
+.network-warning { margin: 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--warn-fill); color: var(--ink-900);
+                   border-left: 6px solid var(--warn-bar); }
+.network-card .message { margin: 0; }
+.network-card .message.ok { color: #fff; }
+.button.network-forget-one.confirm { background: var(--warn-fill); border-color: var(--warn-bar); color: var(--ink-900); }
+/* Save stays in sight at the foot of a long page (Meetings) as the rows scroll under it */
+.settings-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; position: sticky; bottom: 0; z-index: 1;
+                    padding: 10px 0; background: var(--surface-900); }
+.settings-actions .button { min-height: 60px; }
+.settings-actions .message { margin: 0; }
+.settings-actions .message.ok { color: #fff; }   /* Saved, Restarting: the page's pale red is for refusals */
+@media (max-width: 1023px) {
+  .menu.settings-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pictures-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* a tablet stood up: Door sign pictures' tiles, four to a row */
+}
+@media (max-width: 640px) {
+  .pictures-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* a phone, where pictures are added from: two to a row */
+  .pin { grid-template-columns: minmax(0, 1fr); }
+  .pin.with-more > .pin-words, .pin.with-more > .pin-pad, .pin.with-more > .https-card { grid-column: auto; grid-row: auto; }
+  .pin-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .menu.settings-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-head { flex-wrap: wrap; row-gap: 12px; }
+  .setting-row { grid-template-columns: minmax(0, 1fr); }
+  .setting-label { padding-top: 0; }
+  .credential-typed { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Right to left (spec 2026-11-29 room screens languages): a room in Arabic or Persian is served with <html dir="rtl">. Flex rows and grids
+   mirror by themselves; these are the everyday screens' rules that were drawn left to right: the error card's bar, the meeting tiles'
+   words and their badge's corner, and the room left for a scroll bar beside the bookings and the lists. */
+[dir="rtl"] body[data-state="error"] .status-card { border-left: 0; border-right: 6px solid var(--warn-bar); }
+[dir="rtl"] .meeting-main .meeting-actions .button { text-align: right; }
+[dir="rtl"] .meeting-main .meeting-actions .button[data-badge]::after { right: auto; left: 14px; }
+[dir="rtl"] .schedule .events, [dir="rtl"] .upcoming-box .events { padding-right: 0; padding-left: 4px; }
+@media (min-width: 1024px) { [dir="rtl"] .list-scroll, [dir="rtl"] .list-box .chat { padding-right: 0; padding-left: 4px; } }
+[dir="rtl"] .arrow-pad, [dir="rtl"] .tv-dpad { direction: ltr; }   /* a camera's and a TV's arrows point where they point: left stays on the left */
+
+/* Meeting notes (spec 2026-11-30 AI in the room, section 9, phase 2). On the idle card, Take notes turns red with a badge while the room
+   listens, as a muted microphone's tile does in a call; the card of its own says where the sound and the words go, with the code beside. */
+#actions .button.off { background: #B42318; border-color: #FDA29B; color: #fff; }
+#actions .button.off:hover { background: #912018; }
+/* Phase 3: in a Jitsi call that allows notes, Take notes is in the top bar beside Magnify, and red (it says Taking notes, or Notes
+   paused) while the room takes notes of the call. */
+body[data-state="meeting"] .button.nav.notes-on { background: #B42318; border-color: #FDA29B; color: #fff; }
+body[data-state="meeting"] .button.nav.notes-on:hover { background: #912018; }
+/* Beside the warning of the next booking, the kiosk's one row has no room for its words either: its picture alone, a square, as Magnify's
+   (it is named for a screen reader, notes.js), and the warning gives up a little more of its width. */
+@media (min-width: 1024px) {
+  .top:has(.next-warning:not([hidden])) #open-notes { width: 64px; padding: 0; }
+  .top:has(.next-warning:not([hidden])) #open-notes span { display: none; }
+  .top:has(#open-notes:not([hidden])) .next-warning { max-width: 26ch; }
+}
+#actions .button[data-badge]::after { content: attr(data-badge); padding: 2px 10px; border-radius: 999px; background: #fff; color: #B42318;
+                                      font-size: 0.8em; font-weight: 700; white-space: nowrap; }
+.notes-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; width: 100%; align-items: start;
+             padding: clamp(18px, 2.5vw, 28px); border-radius: var(--radius); background: var(--surface-800); }
+.notes-box .headline { max-width: 26ch; font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
+.notes-lines { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 60ch; }
+.notes-lines li { color: var(--periwinkle-300); overflow-wrap: anywhere; }
+.notes-lines li.strong { color: #fff; font-weight: 600; }
+.notes-box .message { max-width: 60ch; }
+.notes-mail { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0 0; max-width: 60ch; color: #fff; cursor: pointer; }
+.notes-mail[hidden] { display: none; }
+.notes-mail input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--periwinkle-300); }
+.notes-mail span { overflow-wrap: anywhere; }
+.notes-mail small { display: block; margin-top: 4px; color: var(--periwinkle-300); font-size: 0.9rem; }
+/* With no code beside them (the card before a start, with both ticks), the lines take more of the width, so the card stays on one
+   screen of 1280 by 800 in the longer languages (spec 2026-12-08 notes to your tools). */
+.notes-box:has(.notes-code[hidden]) :is(.notes-lines, .notes-mail, .message) { max-width: 80ch; }
+.notes-box:has(.notes-code[hidden]) .headline { max-width: 40ch; }
+.notes-code { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 300px; }
+.notes-code[hidden], .notes-code canvas[hidden] { display: none; }
+.notes-code canvas { width: 240px; height: 240px; image-rendering: pixelated; border-radius: var(--radius-sm); }
+.notes-code figcaption { display: flex; flex-direction: column; gap: 6px; text-align: center; color: var(--periwinkle-300); font-size: 0.9rem; }
+.notes-link { color: #fff; font-size: 0.75rem; overflow-wrap: anywhere; font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+@media (max-width: 899px) { .notes-box { grid-template-columns: minmax(0, 1fr); } }
+
+/* Report a problem (spec 2026-12-08, section 3.8): the steps in one card. What is wrong is three by three, large buttons whose words may
+   wrap to two lines (German and French are a third longer); the note is one field the keys type into; the answer is large. */
+.report-box { display: flex; flex-direction: column; width: 100%; padding: clamp(18px, 2.5vw, 28px); border-radius: var(--radius);
+              background: var(--surface-800); }
+.report-box .headline { font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
+.report-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.report-grid[hidden], .report-words[hidden], .report-note-form[hidden] { display: none; }
+.button.report-category { min-height: 104px; font-size: 1.25rem; white-space: normal; line-height: 1.2; text-align: center; }
+.report-note-form { margin-top: 18px; display: flex; }
+.report-note-form input { flex: 1 1 auto; min-height: 64px; padding: 0 18px; border-radius: var(--radius); border: 2px solid var(--periwinkle-300);
+                          background: var(--navy-800); color: #fff; font: inherit; font-size: 1.2rem; }
+.report-note-form input::placeholder { color: rgba(189, 206, 255, 0.7); }
+.report-words { margin-top: 14px; display: grid; gap: 10px; max-width: 72ch; }
+.report-words p { margin: 0; color: var(--periwinkle-300); }
+.report-message { max-width: 60ch; font-size: clamp(1.3rem, 2.2vw, 1.8rem); cursor: default; }
+.report-message[data-kind="ok"] { color: #D1FADF; }
+.report-message[data-kind="wait"] { color: #fff; }
+/* With the keys up (the note), the card gives up its kicker and some of its padding: the field and Next stay above the keys, and the page
+   does not scroll at 1280 by 800 */
+body.keyboard-open .report-box { padding-block: 14px; }
+body.keyboard-open .report-box .kicker { display: none; }
+body.keyboard-open .report-box .headline { font-size: 1.5rem; }
+body.keyboard-open .report-note-form { margin-top: 10px; }
+body.keyboard-open .report-box .actions { margin-top: 12px; }

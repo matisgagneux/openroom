@@ -1,7 +1,93 @@
-node_modules/
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
 dist/
-coverage/
-*.log
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
 .env
-.env.*
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# Credential files are installed on devices, never committed
+google-service-account.json
+zoom-credentials.json
+jitsi-credentials.json
+
+# The dashboard's generated settings live only on the dashboard host
+deploy/dashboard/.env
+# What an admin puts beside the single sign-on examples: certificates, secrets, the proxy's data
+deploy/dashboard/sso/*/certs/
+deploy/dashboard/sso/*/secrets/
+deploy/dashboard/sso/*/data/
+
+# Core dumps a headless browser can leave behind
+/core
+/core.[0-9]*
+
+# Scratch checkouts a coding agent makes for itself
+/.claude/worktrees/

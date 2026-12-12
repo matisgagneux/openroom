@@ -1,0 +1,66 @@
+# OpenRoom room device: Room 3
+# Replace the three REPLACE values (the location is optional), then install with:
+#   sudo bash installer/install.sh --config room-3.yaml --credentials google-service-account.json --zoom-credentials zoom-credentials.json
+version: 2
+
+room:
+  name: "Room 3"
+  # What people call the place, e.g. "2nd floor, by the kitchen". Leave the placeholder or delete the line to show the room's name alone.
+  location: "REPLACE_WITH_LOCATION"
+
+meeting:
+  platforms: [zoom, google_meet]
+  default_platform: auto
+  join_early_minutes: 1
+  auto_leave: true
+  camera_default_on: true
+  mic_default_on: true
+  zoom_credentials_path: /etc/openroom/zoom-credentials.json
+  google_profile_dir: /var/lib/openroom/meet-profile
+  # Dialogs Zoom draws over the TV: a notice with one button whose words match a phrase here is acknowledged at once and its words
+  # shown on the table; every other dialog waits for a tap on the table. ask_everything: true makes them all wait.
+  dialogs:
+    acknowledge:
+      - "is being recorded"
+      - "is being transcribed"
+      - "AI Companion"
+      - "Zoom AI is on"
+      - "has been muted"
+      - "has been unmuted"
+      - "recording has started"
+      - "recording has stopped"
+      - "others may see your video differently"
+    ask_everything: false
+  # The Reactions button offers these, by the names Zoom's reaction picker gives them.
+  controls:
+    reactions: ["Thumbs Up", "Clap", "Heart", "Joy", "Open Mouth", "Tada"]
+
+calendar:
+  providers: [google]
+  google_credentials_path: /etc/openroom/google-service-account.json
+  google_calendar_id: "REPLACE_WITH_ROOM_CALENDAR_ID"
+  sync_interval_seconds: 15
+
+ai:
+  enabled: false
+
+control:
+  enabled: true
+  host: "0.0.0.0"
+  port: 8080
+
+# On the table use Options > TV > Find TVs and select your TV. That saves its settings and starts pairing.
+# Optional manual defaults follow; a saved selection takes priority. brand is lg (the default), samsung, sony, roku, firetv or androidtv.
+tv:
+  enabled: false
+  # host: "10.0.0.41"           # the TV's address (Options, then TV, then Find TVs on the table lists it)
+  # mac: "AA:BB:CC:DD:EE:FF"    # the TV's MAC address, in quotes; the device needs it even if the TV has Quick Start+
+  # pi_input: "HDMI_1"          # the TV input the room device is plugged into
+  # keep_on: true               # turn the TV on at start and before every join, and keep it on
+
+dashboard:
+  enabled: true
+  url: "http://REPLACE_WITH_DASHBOARD_ADDRESS:3001"
+  enrollment_token: "REPLACE_WITH_TOKEN_FROM_DASHBOARD"
+  heartbeat_interval_seconds: 30
+  metrics_interval_seconds: 60

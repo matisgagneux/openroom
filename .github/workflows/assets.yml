@@ -1,0 +1,56 @@
+# Redraw the pictures and PDFs that carry the product's name or logo: the guides' PDFs,
+# the README's screenshots and the Zoom Marketplace images. They are drawn from the
+# real pages with the project's own scripts, then committed back to the branch.
+#
+# Run it by hand (Actions, then "Assets", then "Run workflow") after a change to the
+# logo, the name, a guide or a screen that the README shows.
+
+name: Assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [openroom-import]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets-${{ github.ref }}
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y python3-dev gcc libc6-dev
+
+      - name: Install the room software and the browser
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m playwright install --with-deps chromium
+
+      - name: The guides' PDFs
+        run: for build in docs/guides/*/build.py; do python "$build"; done
+
+      - name: The README's screenshots and the Zoom Marketplace images
+        run: |
+          python deploy/zoom-marketplace/render_gallery.py
+          python deploy/zoom-marketplace/render_assets.py
+          python deploy/zoom-marketplace/render_diagram.py
+
+      - name: Commit what changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/guides deploy/zoom-marketplace
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "docs: redraw the guides' PDFs and the screenshots"
+          git push
