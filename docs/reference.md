@@ -3119,9 +3119,10 @@ made for the tests, with OpenCV as a room has it, and the screens in a desktop
 Chromium. **Not yet tried:** on a Raspberry Pi (how long a Pi takes over a 50
 megapixel picture is not known), on a wall panel, or from a phone's own browser.
 
+The TV's **Panel** screensaver shows the door sign's photograph too, its own pictures included; its other styles have none.
+
 Not built: a slide show of several pictures, cropping or moving a picture, pictures
-from a USB stick, photographs on the TV's screensaver (it has none: its styles are
-drawn), and sending pictures to many rooms from the dashboard.
+from a USB stick, a photograph of the TV's own (it shows the sign's), and sending pictures to many rooms from the dashboard.
 
 ### The door sign as the panel's device owner
 

@@ -2,6 +2,25 @@
    This file is the source; Tailwind builds static/style.css from it (tools/build_room_css.sh). Do not edit style.css by hand. */
 @import "tailwindcss/theme.css" layer(theme);
 
+/* Tailwind's zinc, red, amber and green as shadcn/ui names them, in sRGB hex (Tailwind 4's own are OKLCH): the page's tests and its
+   contrast checks read colours as rgb(). */
+@theme {
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
+  --color-zinc-950: #09090b;
+  --color-red-300: #fca5a5;
+  --color-red-700: #b91c1c;
+  --color-amber-200: #fde68a;
+  --color-amber-700: #b45309;
+  --color-green-300: #86efac;
+  --color-green-700: #15803d;
+}
+
 @font-face { font-family: "Geist"; src: url("/static/fonts/geist-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("/static/fonts/geist-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("/static/fonts/geist-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
@@ -12,6 +31,9 @@
   color-scheme: light;
   --background: var(--foreground)fff;
   --foreground: var(--color-zinc-950);
+  --foreground-rgb: 9 9 11;
+  --muted-foreground-rgb: 113 113 122;
+  --primary-rgb: 24 24 27;
   --card: var(--color-zinc-100);
   --muted: var(--color-zinc-200);
   --muted-foreground: var(--color-zinc-500);
@@ -21,50 +43,65 @@
   --primary-hover: var(--color-zinc-800);
   --primary-foreground: var(--color-zinc-50);
   --tray-fill: var(--color-zinc-100);
-  --hover: color-mix(in srgb, var(--color-zinc-950) 6%, transparent);
+  --hover: rgb(9 9 11 / 0.06);
   --error-text: var(--color-red-700);
   --warn-text: var(--color-amber-700);
   --ok-text: var(--color-green-700);
   --logo-ink: brightness(0) saturate(100%) opacity(0.92);
+  --key-fn: #ececef;
+  --hint-text: #52525b;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --background: var(--color-zinc-950);
   --foreground: var(--color-zinc-50);
+  --foreground-rgb: 250 250 250;
+  --muted-foreground-rgb: 161 161 170;
+  --primary-rgb: 250 250 250;
   --card: var(--color-zinc-900);
   --muted: var(--color-zinc-800);
   --muted-foreground: var(--color-zinc-400);
   --border: var(--color-zinc-800);
-  --border-soft: color-mix(in srgb, var(--color-zinc-800) 60%, var(--color-zinc-900));
+  --border-soft: #1f1f23;
   --primary: var(--color-zinc-50);
   --primary-hover: var(--color-zinc-200);
   --primary-foreground: var(--color-zinc-900);
   --tray-fill: var(--color-zinc-900);
-  --hover: color-mix(in srgb, var(--color-zinc-50) 8%, transparent);
+  --hover: rgb(250 250 250 / 0.08);
   --error-text: var(--color-red-300);
   --warn-text: var(--color-amber-200);
   --ok-text: var(--color-green-300);
   --logo-ink: none;
+  --key-fn: #1f1f23;
+  --hint-text: var(--color-zinc-400);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --background: var(--color-zinc-950);
     --foreground: var(--color-zinc-50);
+    --foreground-rgb: 250 250 250;
+    --muted-foreground-rgb: 161 161 170;
+    --primary-rgb: 250 250 250;
+  --foreground-rgb: 250 250 250;
+  --muted-foreground-rgb: 161 161 170;
+  --primary-rgb: 250 250 250;
     --card: var(--color-zinc-900);
     --muted: var(--color-zinc-800);
     --muted-foreground: var(--color-zinc-400);
     --border: var(--color-zinc-800);
-    --border-soft: color-mix(in srgb, var(--color-zinc-800) 60%, var(--color-zinc-900));
+    --border-soft: #1f1f23;
     --primary: var(--color-zinc-50);
     --primary-hover: var(--color-zinc-200);
     --primary-foreground: var(--color-zinc-900);
     --tray-fill: var(--color-zinc-900);
-    --hover: color-mix(in srgb, var(--color-zinc-50) 8%, transparent);
+    --hover: rgb(250 250 250 / 0.08);
     --error-text: var(--color-red-300);
     --warn-text: var(--color-amber-200);
     --ok-text: var(--color-green-300);
     --logo-ink: none;
+    --key-fn: #1f1f23;
+    --hint-text: var(--color-zinc-400);
   }
 }
 
@@ -200,7 +237,7 @@ body[data-state="meeting"] .dialog-card .detail { color: inherit; }
    its box (the fixed screen, below; a phone scrolls the page). The rows are the Today list's: a card on the dark page, with the buttons at the right. */
 .participants, .chat { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
 .participants + .kicker { margin-top: 18px; }
-.participant { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.participant { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: rgb(var(--foreground-rgb) / 0.06); }
 .participant .name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .participant .marks { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; }
 .participant .mark { color: var(--periwinkle-300); font-size: 0.9em; }
@@ -214,7 +251,7 @@ body[data-state="meeting"] .participant .button.primary { background: var(--blue
 .chat-form { display: flex; gap: 12px; margin-top: 12px; flex: 0 0 auto; width: 100%; }
 .chat-form[hidden] { display: none; }
 .chat-form input { flex: 1 1 auto; min-width: 0; min-height: 56px; padding: 0 18px; border-radius: var(--radius); border: 2px solid var(--periwinkle-300); background: var(--surface-800); color: var(--foreground); font: inherit; }
-.chat-form input::placeholder { color: color-mix(in srgb, var(--muted-foreground) 70%, transparent); }
+.chat-form input::placeholder { color: rgb(var(--muted-foreground-rgb) / 0.7); }
 .chat-form .button { min-height: 56px; padding: 0 28px; }
 .host-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 12px; margin-top: 8px; width: 100%; }
 .host-switches:empty { display: none; }
@@ -320,11 +357,11 @@ body[data-state="soon"] .message { color: var(--error-text); }
   .button.nav { min-height: 48px; padding: 0 14px; }   /* in a meeting the bar holds the clock, Touchpad and TV: on a phone the three keep to one row */
 }
 .button:hover { background: var(--blue-700); }
-.button.quiet { background: var(--background); border-color: var(--border); color: inherit; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.button.quiet { background: transparent; border-color: var(--border); color: inherit; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
 .button.quiet:hover { background: var(--card); }
 .button.danger { background: var(--surface-900); border-color: var(--warn-bar); }
 .button:disabled { opacity: 0.45; cursor: default; }
-.button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb, var(--muted-foreground) 50%, transparent); outline-offset: 2px; }
+.button:focus-visible, input:focus-visible { outline: 3px solid rgb(var(--muted-foreground-rgb) / 0.5); outline-offset: 2px; }
 body[data-state="soon"] .button.primary { background: var(--blue-600); color: var(--primary-foreground); }
 body[data-state="meeting"] .button { background: var(--background); border-color: var(--border); color: var(--foreground); }
 body[data-state="meeting"] .button:hover { background: var(--card); }
@@ -398,7 +435,7 @@ body[data-state="error"] .status-card .button.primary { background: var(--color-
   color: var(--foreground);
   font: inherit;
 }
-.link-form input::placeholder { color: color-mix(in srgb, var(--muted-foreground) 70%, transparent); }
+.link-form input::placeholder { color: rgb(var(--muted-foreground-rgb) / 0.7); }
 /* The passcode field: a row of its own under the link box, its keyboard button and Join (a basis of the whole form cannot
    share a line with them). Shown only for a Zoom meeting whose link carries no passcode; hidden, it takes no room. */
 .link-form #passcode-input { flex: 1 1 100%; }
@@ -420,12 +457,12 @@ body[data-state="error"] .status-card .button.primary { background: var(--color-
 .keyboard .key {
   flex: 1 1 0; min-width: 0; height: 52px; padding: 0;
   border: 0; border-radius: 8px; background: var(--surface-800); color: var(--foreground);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent), 0 1px 0 rgba(0, 0, 0, 0.5);   /* a lighter top edge, a dark one beneath */
+  box-shadow: inset 0 1px 0 rgb(var(--foreground-rgb) / 0.08), 0 1px 0 rgba(0, 0, 0, 0.5);   /* a lighter top edge, a dark one beneath */
   font: inherit; font-size: 1.15rem; font-weight: 500; cursor: pointer; position: relative;
 }
 .keyboard .key .cap { pointer-events: none; }
 .keyboard[data-layer="letters"] .key { max-width: 118px; }   /* a letter is never wider than the first row's, so the nine of the middle row stay half a key in from each end */
-.keyboard .key.wide { flex: 1.5 1 0; max-width: none; font-size: 1rem; background: #172033; }   /* the wide keys take what the letters leave, so the rows end together */
+.keyboard .key.wide { flex: 1.5 1 0; max-width: none; font-size: 1rem; background: var(--key-fn); }   /* the wide keys take what the letters leave, so the rows end together */
 .keyboard .key .cap svg { display: block; margin: 0 auto; }   /* Shift, delete and hide are drawn (keyboard.js), 24 px, in the key's own colour */
 .keyboard .key.space { flex: 5 1 0; max-width: none; font-size: 0.95rem; }
 .keyboard .key.join { flex: 1.8 1 0; max-width: 180px; background: var(--blue-600); font-weight: 600; }
@@ -457,7 +494,7 @@ body.keyboard-open .schedule { display: none; }
 .picker .button[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); color: var(--primary-foreground); }
 /* The room's own pictures on the door sign screen (spec 2026-11-29 door sign photos): a small picture each, eight to a row at 1280 px,
    so twelve are two rows; the one on the sign has the blue ring the pressed buttons above have as their fill. */
-.own-picture { width: 132px; height: 82px; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: color-mix(in srgb, var(--foreground) 6%, transparent); cursor: pointer; }
+.own-picture { width: 132px; height: 82px; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: rgb(var(--foreground-rgb) / 0.06); cursor: pointer; }
 .own-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .own-picture[aria-pressed="true"] { border-color: var(--foreground); box-shadow: 0 0 0 4px var(--blue-600); }
 .own-picture:disabled { opacity: 0.6; cursor: default; }
@@ -540,7 +577,7 @@ body.keyboard-open .schedule { display: none; }
 .view[data-view="tv"] .button.primary, .view[data-view="tv"] .button.filled { background: var(--blue-600); border-color: var(--blue-600); color: var(--primary-foreground); }
 .view[data-view="tv"] .button.primary:hover, .view[data-view="tv"] .button.filled:hover { background: var(--blue-700); border-color: var(--blue-700); }
 .view[data-view="tv"] .button.danger { background: var(--surface-900); border-color: var(--warn-bar); color: var(--foreground); }   /* Power, asked to confirm: amber, as Leave is */
-.view[data-view="tv"] .button.current { border-color: var(--blue-600); background: color-mix(in srgb, var(--primary) 18%, transparent); }   /* what the TV is on: the input showing, the sound muted */
+.view[data-view="tv"] .button.current { border-color: var(--blue-600); background: rgb(var(--primary-rgb) / 0.18); }   /* what the TV is on: the input showing, the sound muted */
 .view[data-view="tv"] .button.refused { border-color: var(--warn-bar); background: rgba(232, 160, 19, 0.2); }   /* the key the TV refused, for a moment: after .current, so that amber wins on a key that is both */
 
 /* The head: Back, then the TV's name and state on one line, and the words of the last refusal under it. */
@@ -737,7 +774,7 @@ body.keyboard-open .schedule { display: none; }
 }
 .touchpad-surface.touching { background: var(--navy-800); }
 .touchpad-surface.armed { box-shadow: inset 0 0 0 2px var(--blue-600); }   /* as the trackpad's: the next move drags */
-.touchpad-how { margin: 0; padding: 0 24px; color: color-mix(in srgb, var(--muted-foreground) 65%, transparent); text-align: center; line-height: 1.9; white-space: pre-line; pointer-events: none; }   /* 5.6 to 1 on the tray and 4.9 to 1 on the lit surface (the mockup's 0.45 was a sketch: 3.3 to 1) */
+.touchpad-how { margin: 0; padding: 0 24px; color: var(--hint-text); text-align: center; line-height: 1.9; white-space: pre-line; pointer-events: none; }   /* 5.6 to 1 on the tray and 4.9 to 1 on the lit surface (the mockup's 0.45 was a sketch: 3.3 to 1) */
 @media (max-width: 1023px) {
   .touchpad-strip { flex-wrap: wrap; gap: 10px; }
   .touchpad-name { flex: 1 1 100%; }   /* the title on a line of its own, the switch and Done under it */
@@ -752,7 +789,7 @@ body.keyboard-open .schedule { display: none; }
 .magnify-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
 .magnify-pad { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); border: 2px solid var(--line); background: var(--surface-800);
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.magnify-window { position: absolute; box-sizing: border-box; border: 3px solid var(--foreground); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 30%, transparent);
+.magnify-window { position: absolute; box-sizing: border-box; border: 3px solid var(--foreground); border-radius: var(--radius-sm); background: rgb(var(--primary-rgb) / 0.3);
   box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.5); pointer-events: none; }
 .magnify-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .magnify-level { margin: 0; font-size: 3.2rem; font-weight: 600; line-height: 1; color: var(--foreground); }
@@ -1098,7 +1135,7 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 .pictures-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .pictures-none { grid-column: 1 / -1; font-size: 1.2rem; }
 .picture-tile { display: grid; gap: 6px; min-width: 0; }
-.picture-use { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: color-mix(in srgb, var(--foreground) 6%, transparent); cursor: pointer; }
+.picture-use { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: rgb(var(--foreground-rgb) / 0.06); cursor: pointer; }
 .picture-use img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .picture-use[aria-pressed="true"] { border-color: var(--foreground); box-shadow: 0 0 0 4px var(--blue-600); }
 .picture-use:disabled { opacity: 0.6; cursor: default; }
@@ -1302,7 +1339,7 @@ body[data-state="meeting"] .button.nav.notes-on:hover { background: #912018; }
 .report-note-form { margin-top: 18px; display: flex; }
 .report-note-form input { flex: 1 1 auto; min-height: 64px; padding: 0 18px; border-radius: var(--radius); border: 2px solid var(--periwinkle-300);
                           background: var(--navy-800); color: var(--foreground); font: inherit; font-size: 1.2rem; }
-.report-note-form input::placeholder { color: color-mix(in srgb, var(--muted-foreground) 70%, transparent); }
+.report-note-form input::placeholder { color: rgb(var(--muted-foreground-rgb) / 0.7); }
 .report-words { margin-top: 14px; display: grid; gap: 10px; max-width: 72ch; }
 .report-words p { margin: 0; color: var(--periwinkle-300); }
 .report-message { max-width: 60ch; font-size: clamp(1.3rem, 2.2vw, 1.8rem); cursor: default; }
