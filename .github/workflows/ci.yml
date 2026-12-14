@@ -72,11 +72,14 @@ jobs:
           src/openroom/devices src/openroom/laptop src/openroom/scores src/openroom/meeting
           src/openroom/calendar src/openroom/core tools
 
+      - name: The room page's stylesheet is built from its source
+        run: bash tools/build_room_css.sh --check
+
       - name: Shell scripts parse
         run: |
           for script in installer/*.sh deploy/dashboard/backup.sh deploy/kubernetes/openroom-dashboard/files/backup.sh .github/scripts/*.sh \
               packaging/build-deb.sh packaging/debian/openroom-setup packaging/debian/postinst packaging/debian/postrm \
-              image/build-image.sh image/files/openroom-first-boot; do
+              image/build-image.sh image/files/openroom-first-boot tools/build_room_css.sh; do
             bash -n "$script"
           done
 
