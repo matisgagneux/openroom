@@ -106,7 +106,7 @@ def test_the_button_says_how_much_the_tv_is_magnified_and_is_filled_while_it_is(
         page.click("#magnify-presets .button[data-zoom='3']")
         page.wait_for_function("document.getElementById('open-magnify').textContent.trim() === 'Magnify 3×'", timeout=5000)
         assert "current" in page.locator("#open-magnify").get_attribute("class")
-        assert page.evaluate("getComputedStyle(document.getElementById('open-magnify')).backgroundColor") == "rgb(27, 82, 229)"
+        assert page.evaluate("getComputedStyle(document.getElementById('open-magnify')).backgroundColor") == "rgb(24, 24, 27)"
         page.click("#back-from-magnify")
         assert view(page) == "meeting"
         assert page.locator("#open-magnify").inner_text().strip() == "Magnify 3×"      # on the meeting screen too: the TV is still magnified

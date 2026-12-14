@@ -481,9 +481,11 @@ def test_panel_style_shows_the_photograph_the_clock_today_and_what_the_table_doe
     the one starting within ten minutes picked out, beside six icons that are not buttons."""
     events = [event("e1", "Design review", 5), event("e2", "Planning", 120)]
     with PageServer(calendar_events=events, room_name="Room 3") as server:   # at midday, so both bookings are today's
-        page = open_tv(browser, server, width=1920, height=1080, timezone_id=midday)
+        page = browser.new_page(viewport={"width": 1920, "height": 1080}, timezone_id=midday)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(f"http://127.0.0.1:{server.port}/tv", wait_until="networkidle")
+        page.wait_for_function("document.body.dataset.state === 'soon'", timeout=5000)   # five minutes before Design review
         set_style(page, server, "panel")
         page.wait_for_function("document.querySelectorAll('#panel-events li').length === 2", timeout=5000)
         assert page.locator("#panel").is_visible() and page.locator("#headline").is_hidden() and page.locator("#clock").is_hidden()

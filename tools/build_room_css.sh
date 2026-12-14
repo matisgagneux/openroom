@@ -36,10 +36,16 @@ if [[ ! -x "$BIN" ]]; then
     mv "$BIN.part" "$BIN"
 fi
 
+# Tailwind's banner names its web address, and the room's pages name none (test_service): its licence is in static/LICENSES.md.
+build() {
+    "$BIN" --input "$SOURCE" --output "$1" >/dev/null 2>&1
+    sed -i '1{/^\/\*! tailwindcss /d}' "$1"
+}
+
 if [[ "${1:-}" == "--check" ]]; then
     built="$(mktemp)"
     trap 'rm -f "$built"' EXIT
-    "$BIN" --input "$SOURCE" --output "$built" >/dev/null 2>&1
+    build "$built"
     if ! cmp -s "$built" "$OUTPUT"; then
         echo "style.css is not what src/openroom/control/ui/room.css builds: run bash tools/build_room_css.sh and commit it" >&2
         diff -u "$OUTPUT" "$built" | head -40 >&2 || true
@@ -47,5 +53,5 @@ if [[ "${1:-}" == "--check" ]]; then
     fi
     echo "style.css is built from its source"
 else
-    "$BIN" --input "$SOURCE" --output "$OUTPUT"
+    build "$OUTPUT"
 fi
