@@ -57,10 +57,13 @@ def test_live_settings_are_the_booking_hours_the_camera_preset_names_auto_framin
     # words of a call from the Jitsi server's own transcription
     helpdesk = {s.path for s in SCHEMA if s.path.startswith("helpdesk.")}
     assert len(helpdesk) == 15   # Report a problem (spec 2026-12-08): read again at each report
+    # The system updates (spec 2026-12-14): read again at each look of the room's
+    system = {s.path for s in SCHEMA if s.path.startswith("system_updates.")}
+    assert len(system) == 5
     assert {s.path for s in SCHEMA if s.live} == {"calendar.booking_start", "calendar.booking_end", "control.camera_presets",
                                                   "control.camera_auto_framing", "control.occupancy",
                                                   "control.release_empty_minutes", "control.door_sign_camera_password",
-                                                  "control.door_sign_camera_sound", "control.door_sign_camera_people"} | notes | helpdesk
+                                                  "control.door_sign_camera_sound", "control.door_sign_camera_people"} | notes | helpdesk | system
 
 
 def test_report_a_problem_is_off_until_settings_names_a_helpdesk_and_each_way_shows_its_own_settings():
@@ -77,7 +80,9 @@ def test_report_a_problem_is_off_until_settings_names_a_helpdesk_and_each_way_sh
 
 
 def test_the_room_page_has_name_location_company_and_the_systems_time_zones():
-    assert [s.path for s in settings_of("room")] == ["room.name", "room.location", "room.company", "room.timezone", "room.language"]
+    assert [s.path for s in settings_of("room")] == ["room.name", "room.location", "room.company", "room.timezone", "room.language",
+                                                     "system_updates.enabled", "system_updates.window_start", "system_updates.window_end",
+                                                     "system_updates.booking_margin_minutes", "system_updates.reboot"]
     zones = [value for value, _ in time_zones()]
     assert zones == sorted(zoneinfo.available_timezones()) and "Europe/London" in zones
     entry = BY_PATH["room.timezone"].describe()
@@ -293,7 +298,11 @@ def test_values_come_from_the_file_with_the_defaults_for_what_it_leaves_out(conf
     editor = ConfigEditor(config_file, admin, system_zone=lambda: "Europe/Paris")
     assert editor.values("room") == {"room.name": "Conference A", "room.location": "", "room.company": "",
                                      "room.timezone": "Europe/Paris",      # the machine's zone, not the line the file has
-                                     "room.language": "en"}                # English unless the file says otherwise
+                                     "room.language": "en",                # English unless the file says otherwise
+                                     # the system updates (spec 2026-12-14): on, at night, while the room is idle
+                                     "system_updates.enabled": True, "system_updates.window_start": "02:00",
+                                     "system_updates.window_end": "05:00", "system_updates.booking_margin_minutes": 60,
+                                     "system_updates.reboot": True}
     calendar = editor.values("calendar")
     assert calendar["calendar.booking_start"] == "08:00" and calendar["calendar.booking_end"] == "17:00"   # 17:00 unquoted is 1020 to YAML
 
@@ -559,3 +568,17 @@ def test_following_people_is_one_of_auto_framings_choices():
 def test_what_the_room_does_with_its_cameras_picture_is_on_the_ai_page_before_the_rest():
     ai = [s.path for s in SCHEMA if s.page == "ai"]
     assert ai[:3] == ["control.camera_auto_framing", "control.occupancy", "control.release_empty_minutes"]
+
+
+def test_the_system_updates_are_on_at_night_and_their_window_has_a_length():
+    """Spec 2026-12-14: on by default, 02:00 to 05:00, 60 minutes from a booking, restarted when an update needs it; a window may run
+    past midnight, and one that starts where it ends is refused."""
+    assert Config().system_updates.enabled is True and Config().system_updates.reboot is True
+    assert (Config().system_updates.window_start, Config().system_updates.window_end) == ("02:00", "05:00")
+    assert BY_PATH["system_updates.enabled"].describe()["group"]["title"] == "System updates"
+    assert config_errors({"system_updates": {"window_start": "22:00", "window_end": "05:00"}}) == {}
+    assert config_errors({"system_updates": {"window_start": "03:00", "window_end": 180}}) == {
+        "system_updates.window_end": "Updates until must not be Updates from"}
+    assert "system_updates.booking_margin_minutes" in config_errors({"system_updates": {"booking_margin_minutes": 500}})
+    # A version from before this change passes over the section
+    assert Config.from_dict({"system_updates": {"enabled": False}}).system_updates.enabled is False

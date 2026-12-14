@@ -319,9 +319,25 @@
       : s.calendar && s.calendar.connected ? T("status.free_rest_of_day", "Free for the rest of the day") : T("status.free", "Free");
   }
 
+  // A system update (spec 2026-12-14 automatic system updates): "Updating the system… 42 %" with its bar, or the restart that finishes
+  // it, announced; only while no meeting is on (the status has a system_update block then, and none otherwise).
+  function renderSystemUpdate() {
+    const update = !model.offline && model.status && model.status.system_update;
+    const meeting = model.status && model.status.meeting && IN_PROGRESS.includes(model.status.meeting.state);
+    const on = Boolean(update && !meeting && (update.state === "updating" || update.state === "restarting"));
+    el("system-badge").hidden = !on;
+    if (!on) return;
+    const percent = update.state === "updating" ? Math.max(0, Math.min(100, Math.round(update.percent || 0))) : 100;
+    el("system-badge-words").textContent = update.state === "updating"
+      ? T("system.updating", "Updating the system… {percent} %", { percent: percent })
+      : T("system.restarting", "The room restarts in a moment to finish a system update");
+    el("system-bar-fill").style.width = percent + "%";
+  }
+
   function render() {
     renderNotes();
     renderPanel();
+    renderSystemUpdate();
     const firstRun = onFirstRun();
     document.body.dataset.style = firstRun ? "info" : model.style;   // the first-run screen is the same whatever the idle style
     el("brand-logo").hidden = firstRun || model.style !== "brand";

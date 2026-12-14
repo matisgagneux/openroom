@@ -34,6 +34,7 @@ from openroom.control.https import LOOK_S as HTTPS_LOOK_S
 from openroom.control.https import HttpsProblem, RoomHttps
 from openroom.control.qr import matrix as qr_matrix
 from openroom.control.report import RoomReport
+from openroom.control.system_updates import SystemUpdates
 from openroom.control.capture_arm import CaptureArm
 from openroom.control.settings import SettingsStore
 from openroom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, name_in_meetings,
@@ -544,6 +545,8 @@ class ControlService(Service):
         self._editor.on_change(("control.door_sign_camera_people",), self._apply_sign_camera_people)
         # Report a problem from the table (spec 2026-12-08): off until Settings names a helpdesk
         self._report = RoomReport(self, reporter=report, log_count=log_count)
+        # The system's own packages, updated by themselves at night while the room is idle (spec 2026-12-14)
+        self.system_updates = SystemUpdates(self)
 
         # The room's first run (docs/quick-start.md): on while the installer's mark is in the data directory
         first_run_file = self.config.get("first_run_file")
@@ -621,6 +624,9 @@ class ControlService(Service):
                 "data_dir": str(data_dir),   # where the room keeps Microsoft's calling library for Teams, once downloaded
                 "config_file": CONFIG_PATHS[0],
                 "update_source_dir": "/etc/openroom",   # update-source.json, root's: where updates come from (spec 2026-12-07)
+                # The system's packages updated by themselves at night (spec 2026-12-14): the room's looks run only on a room, never
+                # in a test's service, which asks for them when it wants them
+                "system_update_looks": True,
                 # Why this room computer can have no laptop switch (a PC has no GPIO header for its relay); None on a Raspberry Pi
                 "laptop_unavailable": header_problem(),
             },
@@ -770,6 +776,9 @@ class ControlService(Service):
         app.router.add_post("/api/settings/software/rollback", self._handle_software_rollback)
         app.router.add_post("/api/settings/reboot", self._handle_reboot)
         app.router.add_post("/api/settings/software/update-all", self._handle_update_all)
+        app.router.add_get("/api/settings/system", self.system_updates.handle_state)          # spec 2026-12-14, openroom.control.system_updates
+        app.router.add_post("/api/settings/system/check", self.system_updates.handle_check)
+        app.router.add_post("/api/settings/system/update", self.system_updates.handle_update)
         app.router.add_post("/api/devices/checkin", self._handle_checkin)
         app.router.add_get("/api/settings/devices", self._handle_devices)
         app.router.add_post("/api/settings/devices/{device}/allow", self._handle_allow_device)
@@ -823,6 +832,8 @@ class ControlService(Service):
             self._https_task = asyncio.create_task(self._https_looks())
         if self._notes is not None:
             await self._notes.begin()       # the recording folder emptied, the notes whose hours are over deleted, the looks started
+        if self._admin is not None and self.config.get("system_update_looks") is True:
+            self.system_updates.start()     # the first look a minute after the start
 
     async def _open_https(self) -> None:
         """Open the HTTPS listener, if the room is to have one and it is not open: the same application, on its own port, with the
@@ -886,6 +897,7 @@ class ControlService(Service):
         if self._notes is not None:
             await self._notes.end()         # notes being taken are thrown away, and the recording folder is emptied
         await self._report.stop()           # the reports kept for another try are dropped, with a line in the log
+        await self.system_updates.stop()
         if self._https_task is not None:
             self._https_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -1142,6 +1154,9 @@ class ControlService(Service):
         report = self._report.status()
         if report is not None:
             status["report"] = report   # Report a problem (spec 2026-12-08): on, and the last report; no key while it is off
+        system = self.system_updates.status()
+        if system is not None:
+            status["system_update"] = system   # an upgrade of the system's packages under way, or a restart announced (spec 2026-12-14)
         return status
 
     def _scores_status(self) -> List[Dict[str, Any]]:

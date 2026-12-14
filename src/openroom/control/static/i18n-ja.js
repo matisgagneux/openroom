@@ -408,6 +408,8 @@ window.openroomCatalog = {"lang": "ja", "words": {
   "status.time_range": "{start}〜{end}",
   "status.title_starting": "{title}がまもなく始まります",
   "status.title_starts_in": {"other": "{title}は{n}分後に始まります"},
+  "system.restarting": "システムの更新を完了するため、まもなく会議室が再起動します",
+  "system.updating": "システムを更新しています… {percent} %",
   "top.magnify": "拡大",
   "top.magnify_by": "拡大 {zoom}",
   "top.options": "オプション",

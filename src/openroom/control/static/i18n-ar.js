@@ -408,6 +408,8 @@ window.openroomCatalog = {"lang": "ar", "words": {
   "status.time_range": "{start} إلى {end}",
   "status.title_starting": "يبدأ {title}",
   "status.title_starts_in": {"zero": "يبدأ {title} بعد {n} دقيقة", "one": "يبدأ {title} بعد {n} دقيقة", "two": "يبدأ {title} بعد {n} دقيقتين", "few": "يبدأ {title} بعد {n} دقائق", "many": "يبدأ {title} بعد {n} دقيقة", "other": "يبدأ {title} بعد {n} دقيقة"},
+  "system.restarting": "ستُعاد تشغيل القاعة بعد لحظات لإكمال تحديث النظام",
+  "system.updating": "جارٍ تحديث النظام… {percent} %",
   "top.magnify": "تكبير",
   "top.magnify_by": "تكبير {zoom}",
   "top.options": "الخيارات",

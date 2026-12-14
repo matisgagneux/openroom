@@ -99,13 +99,13 @@ The reference has the rest: [Run the dashboard](docs/reference.md#run-the-dashbo
 ## Rules that are easy to break
 
 1. **Never let a test run a privileged command.** The room software restarts services, reboots and changes Wi-Fi
-   through `sudo`, `systemctl` and `nmcli`. Every test fakes them. A test that reaches the real thing can restart the
+   through `sudo`, `systemctl` and `nmcli`, and updates the system's packages through `apt-get` and `dpkg`. Every test fakes them. A test that reaches the real thing can restart the
    machine it runs on. Before you run the suite on a machine you keep, put refusing stand-ins for those commands first
    on `PATH`, as CI does:
 
    ```bash
    mkdir -p /tmp/refuse
-   for command in sudo shutdown reboot poweroff halt systemctl apt-get nmcli; do
+   for command in sudo shutdown reboot poweroff halt systemctl apt-get apt dpkg nmcli; do
      printf '#!/bin/sh\necho "refused during tests: %s $*" >&2\nexit 97\n' "$command" > /tmp/refuse/$command
      chmod +x /tmp/refuse/$command
    done

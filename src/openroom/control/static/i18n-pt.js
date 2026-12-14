@@ -408,6 +408,8 @@ window.openroomCatalog = {"lang": "pt", "words": {
   "status.time_range": "{start} às {end}",
   "status.title_starting": "{title} está começando",
   "status.title_starts_in": {"one": "{title} começa em {n} minuto", "other": "{title} começa em {n} minutos"},
+  "system.restarting": "A sala vai reiniciar em instantes para concluir uma atualização do sistema",
+  "system.updating": "Atualizando o sistema… {percent} %",
   "top.magnify": "Ampliar",
   "top.magnify_by": "Ampliar {zoom}",
   "top.options": "Opções",

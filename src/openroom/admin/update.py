@@ -39,7 +39,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from openroom.admin.jobs import HEALTH_TIMEOUT_S, UPDATE_UNDER_WAY, WIFI_UNDER_WAY, JobError, Jobs, _only
+from openroom.admin.jobs import HEALTH_TIMEOUT_S, SYSTEM_UNDER_WAY, UPDATE_UNDER_WAY, WIFI_UNDER_WAY, JobError, Jobs, _only
 from openroom.settings.git_source import git_env
 from openroom.settings.github import CANT_CHECK, GitHubError, is_commit, short
 from openroom.settings.update_source import FEATURE_PATH, UpdateSource, UpdateSourceError
@@ -317,6 +317,8 @@ class Updater:
                 raise JobError(RESTARTING_NOW)
             if self._jobs._wifi_changing:   # the update's restart would cut the new network's check short
                 raise JobError(WIFI_UNDER_WAY)
+            if self._jobs._system_updating:   # its end restarts the helper, which would cut apt off half way
+                raise JobError(SYSTEM_UNDER_WAY)
             self._jobs._updating = True
 
     def _end(self) -> None:

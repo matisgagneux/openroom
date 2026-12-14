@@ -201,3 +201,11 @@ body[data-style="panel"] .panel:not([hidden]) { display: grid; grid-template-row
 body[data-first-run="on"] .panel { display: none; }
 [dir="rtl"] .panel-room { justify-self: end; }
 [dir="rtl"] .panel-address { justify-self: start; }
+/* A system update (spec 2026-12-14): its words and a bar in the lower left corner while the room is idle, on every style. */
+.system-badge { position: fixed; left: var(--gutter); bottom: var(--gutter); z-index: 5; margin: 0; display: grid; gap: 10px; min-width: 22em;
+                padding: 12px 24px; border-radius: 18px; background: rgba(0, 0, 0, 0.75); color: #fff; font-weight: 600;
+                font-size: clamp(1rem, 1.6vw, 1.6rem); }
+.system-badge[hidden] { display: none; }
+.system-bar { display: block; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.system-bar > span { display: block; height: 100%; width: 0; background: #fff; }
+[dir="rtl"] .system-badge { left: auto; right: var(--gutter); }

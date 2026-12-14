@@ -1202,6 +1202,18 @@ select.setting-input:focus-visible { outline: 3px solid var(--periwinkle-300); o
 .software-bar .message { margin: 0; }
 .software-bar .message.ok { color: var(--foreground); }
 .software-device { display: grid; gap: 16px; }
+/* The System card (settings-system.js, spec 2026-12-14): the system's packages, as the TV Pi's card, with the bar of an update under way */
+.system-card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line-soft);
+               border-radius: var(--radius-sm); background: var(--surface-800); }
+.system-card [hidden] { display: none; }
+.system-title { margin: 0; flex: 1 1 auto; font-size: 1.3rem; font-weight: 600; }
+.system-state, .system-plan, .system-notice, .system-message { margin: 0; overflow-wrap: anywhere; }
+.system-state { font-weight: 600; }
+.system-state.settings-unavailable { font-size: 1.4rem; font-weight: 400; color: var(--periwinkle-300); }
+.system-plan { color: var(--periwinkle-300); }
+.system-notice.ok { background: var(--surface-900); color: var(--foreground); border-left-color: var(--blue-600); }
+.system-message.ok { color: var(--foreground); }
+.system-progress { width: 100%; height: 14px; accent-color: var(--primary); }
 .software-stopped { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; flex: 0 0 auto; }
 .software-stopped[hidden] { display: none; }
 .software-stopped .note { margin: 0; }

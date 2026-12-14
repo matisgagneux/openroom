@@ -51,12 +51,14 @@ class ScriptedHelper:
             return {"ok": True, "rolling_back": True}
         if job == "reboot":
             return {"ok": True, "rebooting": True}
+        if job == "system_status":   # the System card's (spec 2026-12-14): no system update has run
+            return {"ok": True, "state": "none", "reboot_required": False, "reboot_why": []}
         if job in ("restart", "restart_status"):
             return {"ok": True, "restarting": True, "state": "none", "undone": False}
         raise AssertionError(f"unexpected job {job}")
 
     def jobs(self):
-        return [job for job, _ in self.calls if job not in ("version", "update_status", "restart_status")]
+        return [job for job, _ in self.calls if job not in ("version", "update_status", "restart_status", "system_status")]
 
 
 def github(changes=2, more=0):
@@ -268,7 +270,8 @@ def test_another_devices_card_is_drawn_under_the_tv_pis(browser):  # noqa: F811
         page = unlocked_page(browser, server)
         page.evaluate("openroomSettings.softwareCard((box, answer) => { box.textContent = 'Touch Pi beside ' + answer.tv.version.slice(0, 7); })")
         open_software(page)
-        assert text(page, ".software-devices") == "Touch Pi beside aaaaaaa"
+        # (the System card, spec 2026-12-14, is the first box: it registers before any other card)
+        assert text(page, ".software-devices .software-device:last-child") == "Touch Pi beside aaaaaaa"
         page.close()
 
 
