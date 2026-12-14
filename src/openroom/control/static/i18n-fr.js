@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "fr", "words": {
   "tv.preview": "Aperçu de la caméra",
   "tv.preview_unavailable": "Aperçu de la caméra indisponible",
   "tv.qr_label": "Code QR de l’adresse de la page de la salle",
+  "tv.recovered_config": "La salle s’arrêtait sans cesse au démarrage : elle a repris les réglages avec lesquels elle avait démarré la dernière fois.",
+  "tv.recovered_release": "La salle s’arrêtait sans cesse au démarrage : elle est revenue à la version qu’elle utilisait avant.",
+  "tv.recovery_hint": "Si cela se reproduit : Options, Settings, Reset, sur l’écran de la table.",
   "tv.scan": "Ou scannez-le avec l’appareil photo d’un téléphone"
 }, "same": ["booking.length_minutes", "common.comma", "meeting.participants", "meeting.participants_count", "notes.notes", "notes.pause", "report.category.tv", "top.options", "top.tv"]};

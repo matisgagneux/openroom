@@ -34,6 +34,7 @@ from openroom.control.https import LOOK_S as HTTPS_LOOK_S
 from openroom.control.https import HttpsProblem, RoomHttps
 from openroom.control.qr import matrix as qr_matrix
 from openroom.control.report import RoomReport
+from openroom.control.reset import RoomReset
 from openroom.control.capture_arm import CaptureArm
 from openroom.control.settings import SettingsStore
 from openroom.core.config import (CONFIG_PATHS, DEFAULT_COMPANY, DEFAULT_LANGUAGE, RTL_LANGUAGES, Config, NotesConfig, name_in_meetings,
@@ -544,6 +545,7 @@ class ControlService(Service):
         self._editor.on_change(("control.door_sign_camera_people",), self._apply_sign_camera_people)
         # Report a problem from the table (spec 2026-12-08): off until Settings names a helpdesk
         self._report = RoomReport(self, reporter=report, log_count=log_count)
+        self._reset = RoomReset(self)     # Settings, Reset, and a room that kept stopping at its start (spec 2026-12-14 system reset)
 
         # The room's first run (docs/quick-start.md): on while the installer's mark is in the data directory
         first_run_file = self.config.get("first_run_file")
@@ -793,6 +795,9 @@ class ControlService(Service):
         app.router.add_get("/notes/{link_id}/{key}", self._handle_notes_page)
         app.router.add_post("/api/report", self._report.handle_report)       # Report a problem (spec 2026-12-08), openroom.control.report
         app.router.add_post("/api/settings/credentials/helpdesk/typed", self._report.handle_typed_key)
+        app.router.add_get("/api/settings/reset", self._reset.handle_state)     # spec 2026-12-14 system reset, openroom.control.reset
+        app.router.add_post("/api/settings/reset", self._reset.handle_reset)
+        app.router.add_post("/api/settings/safe-mode/dismiss", self._reset.handle_dismiss)
         app.router.add_post("/notes/{link_id}/{key}/delete", self._handle_notes_delete)
         if self._static_dir.is_dir():
             app.router.add_static("/static/", self._static_dir)
@@ -1142,6 +1147,9 @@ class ControlService(Service):
         report = self._report.status()
         if report is not None:
             status["report"] = report   # Report a problem (spec 2026-12-08): on, and the last report; no key while it is off
+        recovery = self._reset.status()
+        if recovery is not None:
+            status["recovery"] = recovery   # the room kept stopping at its start, and what was put back (spec 2026-12-14); no key otherwise
         return status
 
     def _scores_status(self) -> List[Dict[str, Any]]:

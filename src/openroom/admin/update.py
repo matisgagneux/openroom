@@ -383,6 +383,21 @@ class Updater:
             raise
         return {"rolling_back": True}
 
+    def switch_back_for_safe_mode(self, previous: str, running: str) -> None:
+        """The crash-loop watch's step (openroom.admin.safe_mode): switch to release `previous` as rollback does, here and now (the
+        watch's own thread waits for it), without asking whether a config change waits for a restart: the room is not starting at all.
+        JobError when the helper is busy with something else."""
+        self._begin()
+        try:
+            if not self._trusted(running) or previous != self.previous():
+                raise JobError("There is no earlier version to switch back to")
+            self._jobs._update_state(update={"state": "switching", "commit": previous, "from": running, "lines": [], "at": self._now(),
+                                             "started": self._now(), "rollback": True, "safe_mode": True})
+        except BaseException:
+            self._end()
+            raise
+        self._run(previous, running, build=False)   # ends the claim itself
+
     # --- the work, in the background
 
     def policy(self) -> UpdatePolicy:

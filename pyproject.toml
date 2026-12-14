@@ -69,6 +69,7 @@ dev = [
 
 [project.scripts]
 openroom = "openroom.core.agent:main"
+openroom-reset = "openroom.admin.reset_cli:main"
 openroom-ui = "openroom_ui.main:main"
 
 [project.urls]

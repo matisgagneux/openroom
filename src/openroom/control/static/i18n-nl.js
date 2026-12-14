@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "nl", "words": {
   "tv.preview": "Cameravoorbeeld",
   "tv.preview_unavailable": "Cameravoorbeeld niet beschikbaar",
   "tv.qr_label": "QR-code van het adres van de pagina van de ruimte",
+  "tv.recovered_config": "De ruimte bleef stoppen bij het opstarten: hij gebruikt weer de instellingen waarmee hij het laatst opstartte.",
+  "tv.recovered_release": "De ruimte bleef stoppen bij het opstarten: hij is teruggegaan naar de versie van daarvoor.",
+  "tv.recovery_hint": "Gebeurt het weer: Options, Settings, Reset op het tafelscherm.",
   "tv.scan": "Of scan het met de camera van een telefoon"
 }, "same": ["booking.length_minutes", "common.comma", "laptop.laptop", "meeting.camera", "meeting.chat", "meeting.chat_count", "meeting.host", "meeting.reaction.wow", "meeting.switch", "report.category.camera", "top.touchpad"]};

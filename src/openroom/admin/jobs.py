@@ -354,8 +354,12 @@ class Jobs:
         self._state_lock = threading.RLock()    # one change to the record at a time (it is read, changed and written whole)
         from openroom.admin.update import Updater  # (here: openroom.admin.update and openroom.admin.wifi import this module)
         from openroom.admin.wifi import WifiJobs
+        from openroom.admin.reset import ResetJobs        # (spec 2026-12-14 system reset)
+        from openroom.admin.safe_mode import SafeMode
         self._updater = Updater(self)
         self._wifi = WifiJobs(self)
+        self._reset = ResetJobs(self)
+        self.safe_mode = SafeMode(self)                    # its watch is started by the helper's main, never here
         self.table: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
             "write_config": self.write_config,
             "save_credential": self.save_credential,
@@ -374,6 +378,9 @@ class Jobs:
             "wifi_scan": self._wifi.scan,
             "wifi_connect": self._wifi.connect,
             "wifi_forget": self._wifi.forget,
+            "reset": self._reset.reset,
+            "reset_status": self._reset.reset_status,
+            "safe_mode_status": self.safe_mode.safe_mode_status,
         }
 
     @property
@@ -788,7 +795,7 @@ class Jobs:
             logger.warning(f"Could not remove the old record {self._paths.legacy_state}: {e}")
         # The Wi-Fi first (the TV Pi back on a network that works is what everything after needs), and each on its own: one that
         # fails must neither stop the other nor stop the helper starting (a crash here would be a crash at every start).
-        for name, resume in (("Wi-Fi change", self._wifi.resume), ("update", self._updater.resume)):
+        for name, resume in (("Wi-Fi change", self._wifi.resume), ("update", self._updater.resume), ("reset", self._reset.resume)):
             try:
                 resume()
             except Exception:  # noqa: BLE001

@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "zh", "words": {
   "tv.preview": "摄像头预览",
   "tv.preview_unavailable": "摄像头预览不可用",
   "tv.qr_label": "会议室页面地址的二维码",
+  "tv.recovered_config": "会议室在启动时反复停止，已恢复为上次成功启动时的设置。",
+  "tv.recovered_release": "会议室在启动时反复停止，已恢复为之前运行的版本。",
+  "tv.recovery_hint": "如果再次发生：在桌面屏幕上依次打开 Options、Settings、Reset。",
   "tv.scan": "或用手机摄像头扫描"
 }, "same": []};

@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "ja", "words": {
   "tv.preview": "カメラのプレビュー",
   "tv.preview_unavailable": "カメラのプレビューを表示できません",
   "tv.qr_label": "会議室のページのアドレスの QR コード",
+  "tv.recovered_config": "会議室が起動時に停止を繰り返したため、最後に起動できた設定に戻しました。",
+  "tv.recovered_release": "会議室が起動時に停止を繰り返したため、以前のバージョンに戻しました。",
+  "tv.recovery_hint": "再び起きた場合は、テーブルの画面で Options、Settings、Reset を開いてください。",
   "tv.scan": "または、スマートフォンのカメラで読み取ります"
 }, "same": []};

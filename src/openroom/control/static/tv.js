@@ -271,8 +271,21 @@
     el("notes-badge-words").textContent = !on ? "" : notes.paused ? T("tv.notes_paused", "Notes paused") : T("tv.notes_on", "This room is taking notes");
   }
 
+  // A room that kept stopping at its start (spec 2026-12-14 system reset): what the root helper put back, and where to reset it.
+  function renderRecovery() {
+    const r = !model.offline && model.status && model.status.recovery;
+    const what = r && r.state === "recovered" ? r.what : "";
+    const node = el("recovery-notice");
+    node.hidden = !(what === "config" || what === "release");
+    node.textContent = node.hidden ? "" : (what === "config"
+      ? T("tv.recovered_config", "The room kept stopping as it started: it went back to the settings it last started with.")
+      : T("tv.recovered_release", "The room kept stopping as it started: it went back to the version it ran before."))
+      + I18N.gap + T("tv.recovery_hint", "If it happens again: Options, Settings, Reset on the table screen.");
+  }
+
   function render() {
     renderNotes();
+    renderRecovery();
     const firstRun = onFirstRun();
     document.body.dataset.style = firstRun ? "info" : model.style;   // the first-run screen is the same whatever the idle style
     el("brand-logo").hidden = firstRun || model.style !== "brand";
