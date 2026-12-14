@@ -57,17 +57,16 @@
     if (numeric) { input.inputMode = "numeric"; input.maxLength = 8; }
     return input;
   }
-  // One level: a row of the settings form, its name and help on the left, its controls and its button on the right.
+  // One level: a card of its own (as Software's), its name, its words, its controls and its button. The three stand side by side, so
+  // that the whole page is on the table screen at once; a narrow screen (a phone) puts them one under another.
   function row(level, help, controls, action) {
-    const r = make("div", "setting-row reset-row");
+    const r = make("section", "software-card reset-row");
     r.dataset.level = level;
-    const label = make("div", "setting-label", LEVEL_WORDS[level]);
-    const body = make("div", "setting-body");
+    const title = make("h3", "software-title", LEVEL_WORDS[level]);
     const words = make("p", "setting-help", help);
     const line = make("div", "setting-choices");
-    line.append(...controls, action);
-    body.append(words, line);
-    r.append(label, body);
+    line.append(...controls);
+    r.append(title, words, line, action);
     return r;
   }
   const when = (iso) => {
@@ -96,7 +95,11 @@
     const pinField = field("PIN", true);
     const confirmField = field("Type RESET", false);
     const factory = button("Factory reset", "primary reset-go", "power");
-    const rows = make("div", "setting-rows");
+    const rows = make("div", "reset-levels");
+    rows.style.display = "grid";
+    rows.style.gridTemplateColumns = "repeat(auto-fit, minmax(300px, 1fr))";
+    rows.style.gap = "16px";
+    rows.style.alignItems = "start";
     rows.append(
       row("repair", "Mends the package state, checks that the room software starts, and restarts it with the TV's browser. "
         + "Deletes nothing.", [], repair),

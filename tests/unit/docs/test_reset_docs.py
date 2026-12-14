@@ -11,7 +11,7 @@ from openroom.settings.credentials import KINDS
 ROOT = Path(__file__).resolve().parents[3]
 REFERENCE = (ROOT / "docs" / "reference.md").read_text(encoding="utf-8")
 FLAT = " ".join(REFERENCE.split())
-SECTION = " ".join(REFERENCE[REFERENCE.index("### Reset a room"):REFERENCE.index("### Devices that check in")].split())
+SECTION = " ".join(REFERENCE[REFERENCE.index("### Reset a room"):REFERENCE.index("### Hands-on checklist")].split())
 SPEC = " ".join((ROOT / "docs" / "superpowers" / "specs" / "2026-12-14-system-reset-design.md").read_text(encoding="utf-8").split())
 SERVICE = (ROOT / "src" / "openroom" / "control" / "service.py").read_text(encoding="utf-8")
 INSTALL = (ROOT / "installer" / "install.sh").read_text(encoding="utf-8")

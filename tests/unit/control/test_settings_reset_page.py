@@ -26,6 +26,11 @@ def open_reset(page):
     page.wait_for_function("document.querySelector('.reset-last').textContent !== ''", timeout=5000)
 
 
+def resets(helper):
+    """What the helper was asked to reset (the page's readings of the last reset and of the watch are left out)."""
+    return [args for job, args in helper.calls if job == "reset"]
+
+
 def box_fits(page):
     """Nothing scrolls: not the page, not the screen under the top bar, and not the Settings page's own box."""
     return fits(page) and page.evaluate("""() => { const b = document.getElementById('settings-page');
@@ -59,7 +64,7 @@ def test_a_settings_reset_asks_a_second_tap_and_sends_what_is_kept(browser, tmp_
         page.click(".reset-row[data-level='settings'] .setting-switch >> nth=0")      # keep the keys
         go = page.locator(".reset-row[data-level='settings'] .reset-go")
         go.click()
-        assert go.inner_text().strip() == "Tap again: the settings go back" and helper.calls == []
+        assert go.inner_text().strip() == "Tap again: the settings go back" and resets(helper) == []
         go.click()
         page.wait_for_function("document.querySelector('.reset-message').textContent.startsWith('Resetting the settings')", timeout=5000)
         assert ("reset", {"level": "settings", "keep_keys": True, "keep_pin": True, "keep_https": True}) in helper.calls
@@ -82,7 +87,7 @@ def test_a_factory_reset_wants_the_pin_and_the_word_before_its_second_tap(browse
         assert page.locator(".reset-message").inner_text() == "Type RESET to confirm"
         page.fill(f"{row} input[type='text']", "RESET")
         go.click()
-        assert go.inner_text().strip() == "Tap again: everything goes" and helper.calls == []
+        assert go.inner_text().strip() == "Tap again: everything goes" and resets(helper) == []
         go.click()
         page.wait_for_function("document.querySelector('.reset-message').textContent.startsWith('Resetting to factory settings')",
                                timeout=5000)
@@ -96,15 +101,19 @@ def test_a_wrong_pin_refuses_the_factory_reset(browser, tmp_path):  # noqa: F811
     helper = Helper(tmp_path)
     with PageServer(admin=helper) as server:
         page = unlocked_page(browser, server, pin=PIN)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
         open_reset(page)
         row = ".reset-row[data-level='factory']"
+        go = page.locator(f"{row} .reset-go")
         page.fill(f"{row} input[type='password']", "1357")
         page.fill(f"{row} input[type='text']", "RESET")
-        page.locator(f"{row} .reset-go").click()
-        page.locator(f"{row} .reset-go").click()
-        page.wait_for_function("document.querySelector('.reset-message').textContent !== ''", timeout=5000)
-        assert "PIN" in page.locator(".reset-message").inner_text()
-        assert [job for job, _ in helper.calls if job == "reset"] == []
+        go.click()
+        assert go.inner_text().strip() == "Tap again: everything goes"
+        go.click()
+        page.wait_for_function("document.querySelector('.reset-message').textContent.includes('PIN')", timeout=10000)
+        assert page.locator(".reset-message").inner_text().startswith("Wrong PIN"), (page.locator(".reset-message").inner_text(), errors)
+        assert resets(helper) == [] and errors == []
         page.close()
 
 
