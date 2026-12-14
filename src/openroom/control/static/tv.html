@@ -26,6 +26,34 @@
 
   <p id="hint" class="hint" data-i18n="tv.hint">Press Join on the controller to start a meeting</p>
 
+  <!-- Panel (spec 2026-12-14 TV panel): the room's photograph, and in the middle a card: the time and today's bookings on the left, on
+       white; on the right, what the table screen does, on frosted glass. tv.js fills it; it shows only in the panel style. -->
+  <section id="panel" class="panel" aria-live="polite" hidden>
+    <p id="panel-room" class="panel-room"></p>
+    <p id="panel-address" class="panel-address"></p>
+    <div class="panel-card">
+      <div class="panel-day">
+        <div class="panel-when">
+          <p id="panel-clock" class="panel-clock"></p>
+          <p id="panel-date" class="panel-date"></p>
+        </div>
+        <ol id="panel-events" class="panel-events"></ol>
+        <p id="panel-empty" class="panel-empty" hidden></p>
+      </div>
+      <div class="panel-side">
+        <ul class="panel-actions">
+          <li><span class="panel-icon"><svg aria-hidden="true"><use href="/static/icons.svg#icon-video"/></svg></span><span data-i18n="tv.panel_join">Join</span></li>
+          <li><span class="panel-icon"><svg aria-hidden="true"><use href="/static/icons.svg#icon-hash"/></svg></span><span data-i18n="tv.panel_id">Meeting ID</span></li>
+          <li><span class="panel-icon"><svg aria-hidden="true"><use href="/static/icons.svg#icon-calendar"/></svg></span><span data-i18n="tv.panel_book">Book room</span></li>
+          <li><span class="panel-icon"><svg aria-hidden="true"><use href="/static/icons.svg#icon-door"/></svg></span><span data-i18n="tv.panel_now">Use now</span></li>
+          <li><span class="panel-icon"><svg aria-hidden="true"><use href="/static/icons.svg#icon-move"/></svg></span><span data-i18n="tv.panel_camera">Camera</span></li>
+          <li><span class="panel-icon"><svg aria-hidden="true"><use href="/static/icons.svg#icon-tv"/></svg></span><span data-i18n="tv.panel_remote">TV remote</span></li>
+        </ul>
+        <p class="panel-foot" data-i18n="tv.panel_foot">On the table screen</p>
+      </div>
+    </div>
+  </section>
+
   <!-- A room's first run (docs/quick-start.md): where the room page is, in large type, until the room has joined its first call or
        Get started was hidden on the room page. tv.js shows it in place of the status and fills the addresses from /api/setup. -->
   <section id="first-run" class="first-run" aria-live="polite" hidden>

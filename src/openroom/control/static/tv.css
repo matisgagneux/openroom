@@ -153,3 +153,51 @@ body[data-preview="on"] .brand-logo, body[data-preview="on"] .bounce-logo, body[
 .notes-badge.paused { background: #4B5565; }
 .notes-badge.paused .notes-dot { background: transparent; border: 3px solid #fff; }
 [dir="rtl"] .notes-badge { right: auto; left: var(--gutter); }
+
+/* Panel (spec 2026-12-14 TV panel): the room's photograph full screen, the room's name and the table's address in its top corners,
+   and in the middle one card: the time and today's bookings on white, and what the table screen does on frosted glass. */
+.panel { display: none; }
+body[data-style="panel"] {
+  background: linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.30)), var(--photo, none) center / cover no-repeat,
+              linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+}
+body[data-style="panel"] .top, body[data-style="panel"] .status, body[data-style="panel"] > .tv > .hint { display: none; }
+body[data-style="panel"] .panel:not([hidden]) { display: grid; grid-template-rows: auto 1fr; grid-row: 1 / 4; min-height: 0; }
+.panel-room, .panel-address { margin: 0; font-size: clamp(1rem, 1.5vw, 1.6rem); font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+.panel-room { grid-row: 1; justify-self: start; }
+.panel-address { grid-row: 1; justify-self: end; font-weight: 400; opacity: 0.92; }
+.panel-address:empty { display: none; }
+.panel-card {
+  grid-row: 2; align-self: center; justify-self: center;
+  width: min(66vw, 1240px); height: min(46vh, 520px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  border-radius: 0.6em; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+.panel-day { display: flex; flex-direction: column; min-height: 0; background: rgba(255, 255, 255, 0.96); color: #1C2024; }
+.panel-when { padding: 1em 1em 0.8em; text-align: center; border-bottom: 1px solid #E4E4E7; }
+.panel-clock { margin: 0; font-size: clamp(2.2rem, 4.6vw, 5rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em;
+               font-variant-numeric: tabular-nums; white-space: nowrap; }
+.panel-date { margin: 0.3em 0 0; font-size: clamp(0.8rem, 1.1vw, 1.2rem); color: #71717A; }
+.panel-events { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.panel-events li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1em; padding: 0.7em 1em;
+                   border-bottom: 1px solid #F4F4F5; }
+.panel-event-time { margin: 0; font-size: clamp(0.8rem, 1.05vw, 1.15rem); font-weight: 600; font-variant-numeric: tabular-nums; }
+.panel-event-title { margin: 0.15em 0 0; font-size: clamp(0.8rem, 1.05vw, 1.15rem); color: #52525B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-event-word { grid-row: 1 / 3; grid-column: 2; font-size: clamp(0.75rem, 1vw, 1.1rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.panel-events li.on { background: #1B52E5; color: #fff; border-bottom-color: #1B52E5; }
+.panel-events li.on .panel-event-title { color: rgba(255, 255, 255, 0.88); }
+.panel-events li.past { opacity: 0.5; }
+.panel-empty { margin: auto 1em; text-align: center; color: #71717A; font-size: clamp(0.85rem, 1.15vw, 1.25rem); }
+.panel-empty[hidden] { display: none; }
+.panel-side { display: flex; flex-direction: column; justify-content: center; gap: 1em; padding: 1em 1.4em; min-width: 0;
+              background: rgba(32, 33, 36, 0.55); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.panel-actions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1.4em; column-gap: 0.6em; }
+.panel-actions li { display: flex; flex-direction: column; align-items: center; gap: 0.55em; text-align: center; font-size: clamp(0.75rem, 1vw, 1.1rem);
+                    font-weight: 600; overflow-wrap: anywhere; }
+.panel-icon { width: clamp(52px, 5vw, 92px); height: clamp(52px, 5vw, 92px); border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.75);
+              display: flex; align-items: center; justify-content: center; }
+.panel-icon svg { width: 42%; height: 42%; }
+.panel-foot { margin: 0; text-align: center; font-size: clamp(0.7rem, 0.9vw, 1rem); color: rgba(255, 255, 255, 0.75); }
+body[data-first-run="on"] .panel { display: none; }
+[dir="rtl"] .panel-room { justify-self: end; }
+[dir="rtl"] .panel-address { justify-self: start; }

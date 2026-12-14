@@ -429,5 +429,13 @@ window.openroomCatalog = {"lang": "zh", "words": {
   "tv.preview": "摄像头预览",
   "tv.preview_unavailable": "摄像头预览不可用",
   "tv.qr_label": "会议室页面地址的二维码",
-  "tv.scan": "或用手机摄像头扫描"
+  "tv.scan": "或用手机摄像头扫描",
+  "tv.panel_address": "桌上屏幕：{address}",
+  "tv.panel_book": "预订会议室",
+  "tv.panel_camera": "摄像头",
+  "tv.panel_foot": "在桌上屏幕上",
+  "tv.panel_id": "会议 ID",
+  "tv.panel_join": "加入",
+  "tv.panel_now": "立即使用",
+  "tv.panel_remote": "电视遥控"
 }, "same": []};

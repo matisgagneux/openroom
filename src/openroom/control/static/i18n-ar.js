@@ -429,5 +429,13 @@ window.openroomCatalog = {"lang": "ar", "words": {
   "tv.preview": "معاينة الكاميرا",
   "tv.preview_unavailable": "معاينة الكاميرا غير متاحة",
   "tv.qr_label": "رمز QR لعنوان صفحة الغرفة",
-  "tv.scan": "أو امسحه بكاميرا هاتف"
+  "tv.scan": "أو امسحه بكاميرا هاتف",
+  "tv.panel_address": "شاشة الطاولة: {address}",
+  "tv.panel_book": "حجز الغرفة",
+  "tv.panel_camera": "الكاميرا",
+  "tv.panel_foot": "على شاشة الطاولة",
+  "tv.panel_id": "معرّف الاجتماع",
+  "tv.panel_join": "انضمام",
+  "tv.panel_now": "استخدام الآن",
+  "tv.panel_remote": "جهاز تحكم التلفاز"
 }, "same": ["common.comma", "meeting.switch"]};

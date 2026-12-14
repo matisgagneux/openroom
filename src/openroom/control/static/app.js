@@ -153,7 +153,7 @@
   const deviceEpoch = { audio: 0, mic: 0, camera: 0, meeting: 0, tv: 0 };   // counts each device's answers, the meeting's and the TV's, so a poll already on its way cannot undo one
 
   // The TV's idle styles, in the order the service lists them (spec 2026-10-07 TV, section 4.2).
-  const STYLE_LABELS = { info: "Information", quiet: "Quiet", brand: "Brand", bounce: "Bounce" };
+  const STYLE_LABELS = { info: "Information", quiet: "Quiet", brand: "Brand", bounce: "Bounce", panel: "Panel" };
 
   // The door sign's room settings (spec 2026-10-13): its backgrounds in the order the room page offers them, and the schools
   // whose football scores it may show. The values are the service's keys; the labels are what the screen says.

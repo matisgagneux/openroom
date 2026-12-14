@@ -429,5 +429,13 @@ window.openroomCatalog = {"lang": "ja", "words": {
   "tv.preview": "カメラのプレビュー",
   "tv.preview_unavailable": "カメラのプレビューを表示できません",
   "tv.qr_label": "会議室のページのアドレスの QR コード",
-  "tv.scan": "または、スマートフォンのカメラで読み取ります"
+  "tv.scan": "または、スマートフォンのカメラで読み取ります",
+  "tv.panel_address": "テーブルの画面：{address}",
+  "tv.panel_book": "部屋を予約",
+  "tv.panel_camera": "カメラ",
+  "tv.panel_foot": "テーブルの画面で",
+  "tv.panel_id": "ミーティング ID",
+  "tv.panel_join": "参加",
+  "tv.panel_now": "今すぐ使う",
+  "tv.panel_remote": "テレビのリモコン"
 }, "same": []};

@@ -7,7 +7,7 @@
   const STATUS_EVERY_MS = 2000;
   const EVENTS_EVERY_MS = 60000;
   const IN_PROGRESS = ["joining", "in_lobby", "connected", "leaving"];
-  const STYLES = ["info", "quiet", "brand", "bounce"];
+  const STYLES = ["info", "quiet", "brand", "bounce", "panel"];
   const PALETTE = ["#1B52E5", "#BDCEFF", "#FFFFFF", "#6C92F5", "#1FA971", "#E8A013"];
   const SPEED = 140; // pixels per second
 
@@ -271,8 +271,57 @@
     el("notes-badge-words").textContent = !on ? "" : notes.paused ? T("tv.notes_paused", "Notes paused") : T("tv.notes_on", "This room is taking notes");
   }
 
+  // Panel (spec 2026-12-14 TV panel): the room's photograph (the door sign's, settings.sign_background), its name and the table's
+  // address, the time, and today's bookings, the one in progress or starting within ten minutes picked out.
+  const PANEL_ROWS = 5;
+  const OWN_PICTURE = /^own-[0-9a-f]{16}$/;
+  const PICTURE = /^[a-z_]+$/;
+  function renderPanel() {
+    const on = model.style === "panel" && !onFirstRun() && !model.offline && Boolean(model.status);
+    el("panel").hidden = !on;
+    if (!on) return;
+    const s = model.status;
+    const key = (s.settings && s.settings.sign_background) || "skyline";
+    const photo = key === "plain" ? "" : OWN_PICTURE.test(key) ? "/api/sign/pictures/" + key + ".jpg" : PICTURE.test(key) ? "/static/backgrounds/" + key + ".jpg" : "";
+    if (photo) document.body.style.setProperty("--photo", "url('" + photo + "')"); else document.body.style.removeProperty("--photo");
+    el("panel-room").textContent = s.room.name;
+    const found = (model.setup && model.setup.addresses) || {};
+    if (Date.now() - setupAskedAt >= (model.setup ? 6 : 1) * SETUP_EVERY_MS) refreshSetup();   // once a minute; every ten seconds until it answers
+    el("panel-address").textContent = found.url ? T("tv.panel_address", "Table screen: {address}", { address: found.url.replace(/^https?:\/\//, "").replace(/\/$/, "") }) : "";
+    const now = Date.now();
+    const today = new Date().toDateString();
+    const busy = IN_PROGRESS.includes(s.meeting.state);
+    const events = model.events.filter((ev) => new Date(ev.start_time).toDateString() === today && endMs(ev) > now)
+      .sort((a, b) => startMs(a) - startMs(b)).slice(0, PANEL_ROWS);
+    const rows = events.map((ev) => {
+      const li = document.createElement("li");
+      const time = document.createElement("p");
+      time.className = "panel-event-time";
+      time.textContent = T("status.time_range", "{start} to {end}", { start: fmtTime(new Date(ev.start_time)), end: fmtTime(new Date(ev.end_time)) });
+      const title = document.createElement("p");
+      title.className = "panel-event-title";
+      title.textContent = ev.title || "";
+      li.append(time, title);
+      const ongoing = startMs(ev) <= now;
+      const soon = !ongoing && startMs(ev) - now <= SOON_MS;
+      if (ongoing || soon) {
+        li.className = "on";
+        const word = document.createElement("span");
+        word.className = "panel-event-word";
+        word.textContent = ongoing || busy ? T("status.in_use", "In use") : T("status.starting_soon", "Starting soon");
+        li.append(word);
+      }
+      return li;
+    });
+    el("panel-events").replaceChildren(...rows);
+    el("panel-empty").hidden = rows.length > 0;
+    el("panel-empty").textContent = rows.length ? "" : busy ? T("status.in_use", "In use")
+      : s.calendar && s.calendar.connected ? T("status.free_rest_of_day", "Free for the rest of the day") : T("status.free", "Free");
+  }
+
   function render() {
     renderNotes();
+    renderPanel();
     const firstRun = onFirstRun();
     document.body.dataset.style = firstRun ? "info" : model.style;   // the first-run screen is the same whatever the idle style
     el("brand-logo").hidden = firstRun || model.style !== "brand";
@@ -365,6 +414,8 @@
   function tick() {
     el("clock").textContent = fmtTime(new Date());
     el("date").textContent = fmtDate(new Date());
+    el("panel-clock").textContent = el("clock").textContent;
+    el("panel-date").textContent = el("date").textContent;
   }
 
   inlineLogo();

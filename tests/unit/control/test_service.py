@@ -2023,7 +2023,7 @@ class TestScreensaver:
     async def test_screensaver_defaults_to_info_and_appears_in_status(self, client_factory, tmp_path):
         client = await client_factory(make_service(**self.settings(tmp_path)))
         data = await (await client.get("/api/screensaver")).json()
-        assert data == {"style": "info", "styles": ["info", "quiet", "brand", "bounce"]}
+        assert data == {"style": "info", "styles": ["info", "quiet", "brand", "bounce", "panel"]}
         assert (await (await client.get("/api/status")).json())["screensaver"] == "info"
 
     async def test_a_posted_style_is_stored_and_survives_a_restart(self, client_factory, tmp_path):

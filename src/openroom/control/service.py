@@ -161,7 +161,7 @@ EVENT_FIELDS = ("id", "title", "start_time", "end_time", "meeting_platform", "bo
 WEEK_DAYS = 7
 DAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 # The TV's idle styles (spec 2026-10-07 TV, section 4.1), in the order the room page offers them.
-STYLES = ("info", "quiet", "brand", "bounce")
+STYLES = ("info", "quiet", "brand", "bounce", "panel")
 TV_REASON_LIMIT = 160   # how much of a failure's own text goes to the table (the TV service's words are never cut)
 # The door sign's backgrounds (spec 2026-10-13, section 2.4), in the order the room page offers them: a photograph of Austin
 # each, from static/backgrounds/<key>.jpg ("hills" and "stadium" wait for theirs; the sign shows plain until a file is there), and

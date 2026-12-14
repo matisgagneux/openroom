@@ -429,5 +429,13 @@ window.openroomCatalog = {"lang": "nl", "words": {
   "tv.preview": "Cameravoorbeeld",
   "tv.preview_unavailable": "Cameravoorbeeld niet beschikbaar",
   "tv.qr_label": "QR-code van het adres van de pagina van de ruimte",
-  "tv.scan": "Of scan het met de camera van een telefoon"
-}, "same": ["booking.length_minutes", "common.comma", "laptop.laptop", "meeting.camera", "meeting.chat", "meeting.chat_count", "meeting.host", "meeting.reaction.wow", "meeting.switch", "report.category.camera", "top.touchpad"]};
+  "tv.scan": "Of scan het met de camera van een telefoon",
+  "tv.panel_address": "Tafelscherm: {address}",
+  "tv.panel_book": "Ruimte boeken",
+  "tv.panel_camera": "Camera",
+  "tv.panel_foot": "Op het tafelscherm",
+  "tv.panel_id": "Vergader-ID",
+  "tv.panel_join": "Deelnemen",
+  "tv.panel_now": "Nu gebruiken",
+  "tv.panel_remote": "Tv-afstandsbediening"
+}, "same": ["booking.length_minutes", "common.comma", "laptop.laptop", "meeting.camera", "meeting.chat", "meeting.chat_count", "meeting.host", "meeting.reaction.wow", "meeting.switch", "report.category.camera", "top.touchpad", "tv.panel_camera"]};
