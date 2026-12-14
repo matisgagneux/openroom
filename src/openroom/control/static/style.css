@@ -56,6 +56,7 @@
   --error-text: var(--color-red-700);
   --warn-text: var(--color-amber-700);
   --ok-text: var(--color-green-700);
+  --logo-ink: brightness(0) saturate(100%) opacity(0.92);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -80,6 +81,7 @@
   --error-text: var(--color-red-300);
   --warn-text: var(--color-amber-200);
   --ok-text: var(--color-green-300);
+  --logo-ink: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -105,6 +107,7 @@
     --error-text: var(--color-red-300);
     --warn-text: var(--color-amber-200);
     --ok-text: var(--color-green-300);
+    --logo-ink: none;
   }
 }
 :root {
@@ -515,6 +518,7 @@ body[data-state="meeting"] .participant .button.primary {
   width: clamp(96px, 9vw, 120px);
   height: auto;
   display: block;
+  filter: var(--logo-ink);
 }
 h1 {
   margin: 0;

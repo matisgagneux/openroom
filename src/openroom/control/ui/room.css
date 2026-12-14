@@ -25,6 +25,7 @@
   --error-text: var(--color-red-700);
   --warn-text: var(--color-amber-700);
   --ok-text: var(--color-green-700);
+  --logo-ink: brightness(0) saturate(100%) opacity(0.92);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -43,6 +44,7 @@
   --error-text: var(--color-red-300);
   --warn-text: var(--color-amber-200);
   --ok-text: var(--color-green-300);
+  --logo-ink: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -62,6 +64,7 @@
     --error-text: var(--color-red-300);
     --warn-text: var(--color-amber-200);
     --ok-text: var(--color-green-300);
+    --logo-ink: none;
   }
 }
 
@@ -226,7 +229,7 @@ body[data-state="meeting"] .participant .button.primary { background: var(--blue
 .meeting-state[hidden], .meeting-elapsed[hidden], .next-warning[hidden], .offline-note[hidden], .nav[hidden] { display: none; }
 
 .brand { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.logo { width: clamp(96px, 9vw, 120px); height: auto; display: block; }
+.logo { width: clamp(96px, 9vw, 120px); height: auto; display: block; filter: var(--logo-ink); }   /* the logo file is white: drawn in the theme's ink */
 h1 { margin: 0; font-size: clamp(1.3rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .location { margin: 2px 0 0; color: var(--periwinkle-300); }
 .location[hidden] { display: none; }   /* defensive: .location sets no display today; this keeps the hidden attribute winning if one is added above */
