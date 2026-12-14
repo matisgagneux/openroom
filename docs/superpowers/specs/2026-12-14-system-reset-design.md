@@ -118,7 +118,7 @@ deletes anything.
 
 **Settings**, then **Reset**, the fourteenth page, between **Software** and **Security**, drawn by `settings-reset.js` with the page's
 existing classes (`setting-row`, `setting-switch`, `setting-input`, `settings-banner`, `tool-page`) and one new icon from Lucide
-(`rotate-ccw`). Three rows: **Repair**; **Reset settings** with **Keep the keys** (off), **Keep the PIN** (on) and **Keep the HTTPS
+(`rotate-ccw`). Three cards side by side (one under another on a phone): **Repair**; **Reset settings** with **Keep the keys** (off), **Keep the PIN** (on) and **Keep the HTTPS
 authority** (on); **Factory reset** with the PIN and the word. Each asks for a second tap. The agent refuses during a meeting and while
 Laptop mode has the camera, and for a factory reset checks the PIN with the PIN store's own `unlock` (a wrong one counts towards the
 lock-out) and the word. After a settings or factory reset the page waits for `/api/status` to stop answering and answer again, then

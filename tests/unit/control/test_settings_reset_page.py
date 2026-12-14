@@ -132,6 +132,7 @@ def test_the_notice_of_a_room_that_recovered_shows_on_the_page_and_the_tv_until_
         open_reset(page)
         assert page.locator(".reset-notice").is_visible()
         assert "put back the settings it last started with" in page.locator(".reset-notice").inner_text()
+        assert page.locator(".reset-page > .tool-note").is_hidden()          # the notice takes the lead line's place
         assert box_fits(page)
         page.click(".reset-hide")
         page.wait_for_selector(".reset-notice", state="hidden", timeout=5000)

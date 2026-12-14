@@ -17,10 +17,10 @@
   const RETURN_POLL_MS = 3000;
   const RETURN_WAIT_MS = 10 * 60 * 1000;
   const NOTICES = {
-    config: "The room kept stopping as it started, so the root helper put back the settings it last started with (the ones it did not start with are kept as config.yaml.1).",
-    release: "The room kept stopping as it started, so the root helper switched it back to the version it ran before (Software says which).",
+    config: "The room kept stopping as it started: the root helper put back the settings it last started with (the others are kept as config.yaml.1).",
+    release: "The room kept stopping as it started: the root helper switched it back to the version it ran before (Software says which).",
   };
-  const DOWN = "The room kept stopping as it started, and putting back what it last started with did not help.";
+  const DOWN = "The room kept stopping as it started, and putting back what it last started with did not help: reset it.";
   const LEVEL_WORDS = { repair: "Repair", settings: "Reset settings", factory: "Factory reset" };
 
   function make(tag, className, text) {
@@ -83,9 +83,15 @@
     const banner = make("div", "settings-banner reset-notice");
     banner.setAttribute("role", "status");
     banner.hidden = true;
-    const bannerWords = make("p", "setting-group-words reset-notice-words");
+    const bannerWords = make("p", "reset-notice-words");
+    bannerWords.style.margin = "0";
+    bannerWords.style.flex = "1 1 auto";
     const hide = button("Hide this notice", "quiet reset-hide");
     banner.append(bannerWords, hide);
+    // The words and Hide this notice side by side, in place of the lead line: the page stays on one screen with the notice on it
+    banner.style.alignItems = "center";
+    banner.style.gap = "16px";
+    hide.style.flex = "0 0 auto";
 
     const repair = button("Repair", "quiet reset-go", "refresh-cw");
     const keys = keep("Keep the keys", false);
@@ -110,6 +116,10 @@
     const message = make("p", "message reset-message");
     message.setAttribute("role", "status");
     const last = make("p", "note reset-last");
+    last.style.margin = "0";                       // one line, the whole of it on a long press (title): the page stays on one screen
+    last.style.whiteSpace = "nowrap";
+    last.style.overflow = "hidden";
+    last.style.textOverflow = "ellipsis";
     root.append(lead, banner, rows, message, last);
     host.append(root);
     const goes = [repair, settings, factory];
@@ -118,12 +128,15 @@
     function show(answer) {
       const n = answer.notice;
       banner.hidden = !n;
+      banner.style.display = n ? "flex" : "";
+      lead.hidden = Boolean(n);
       bannerWords.textContent = !n ? "" : (n.state === "down" ? DOWN : NOTICES[n.what] || DOWN) + (n.at ? " (" + when(n.at) + ")" : "");
       const r = answer.reset || {};
       last.textContent = r.state && r.state !== "none"
         ? "Last reset: " + (LEVEL_WORDS[r.level] || r.level) + ", " + when(r.started || r.at) + ": "
           + ((r.lines || []).slice(-1)[0] || r.state) + (r.state === "failed" && r.why ? " (" + r.why + ")" : "")
         : "No reset has been done on this room yet.";
+      last.title = last.textContent;
       for (const b of goes) b.disabled = Boolean(answer.in_meeting) || r.state === "resetting";
       if (answer.in_meeting) say("Leave the meeting first");
     }
@@ -143,7 +156,7 @@
     let armTimer = null;
     function disarm() {
       clearTimeout(armTimer);
-      if (armed) { armed.classList.remove("confirm"); P.labelWithIcon(armed.b, armed.label, armed.icon); }
+      if (armed) { armed.b.classList.remove("confirm"); P.labelWithIcon(armed.b, armed.label, armed.icon); }
       armed = null;
     }
     function second(b, label, icon, words) {
@@ -227,6 +240,8 @@
       try {
         await S.post("/api/settings/safe-mode/dismiss", {});
         banner.hidden = true;
+        banner.style.display = "";
+        lead.hidden = false;
       } catch (e) {
         if (!e.locked) say(e.message);
       } finally {
