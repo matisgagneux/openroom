@@ -408,6 +408,8 @@ window.openroomCatalog = {"lang": "id", "words": {
   "status.time_range": "{start} sampai {end}",
   "status.title_starting": "{title} dimulai",
   "status.title_starts_in": {"other": "{title} mulai dalam {n} menit"},
+  "system.restarting": "Ruangan akan dimulai ulang sebentar lagi untuk menyelesaikan pembaruan sistem",
+  "system.updating": "Memperbarui sistem… {percent} %",
   "top.magnify": "Perbesar",
   "top.magnify_by": "Perbesar {zoom}",
   "top.options": "Opsi",

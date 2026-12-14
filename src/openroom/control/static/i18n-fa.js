@@ -408,6 +408,8 @@ window.openroomCatalog = {"lang": "fa", "words": {
   "status.time_range": "{start} تا {end}",
   "status.title_starting": "{title} در حال شروع است",
   "status.title_starts_in": {"one": "{title} تا {n} دقیقهٔ دیگر شروع می‌شود", "other": "{title} تا {n} دقیقهٔ دیگر شروع می‌شود"},
+  "system.restarting": "اتاق تا لحظاتی دیگر برای تکمیل به‌روزرسانی سیستم دوباره راه‌اندازی می‌شود",
+  "system.updating": "در حال به‌روزرسانی سیستم… {percent} %",
   "top.magnify": "بزرگ‌نمایی",
   "top.magnify_by": "بزرگ‌نمایی {zoom}",
   "top.options": "گزینه‌ها",

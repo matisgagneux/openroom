@@ -408,6 +408,8 @@ window.openroomCatalog = {"lang": "nl", "words": {
   "status.time_range": "{start} tot {end}",
   "status.title_starting": "{title} begint",
   "status.title_starts_in": {"one": "{title} begint over {n} minuut", "other": "{title} begint over {n} minuten"},
+  "system.restarting": "De ruimte start zo opnieuw op om een systeemupdate af te ronden",
+  "system.updating": "Systeem wordt bijgewerkt… {percent} %",
   "top.magnify": "Vergroten",
   "top.magnify_by": "Vergroten {zoom}",
   "top.options": "Opties",

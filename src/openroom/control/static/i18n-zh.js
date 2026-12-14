@@ -408,6 +408,8 @@ window.openroomCatalog = {"lang": "zh", "words": {
   "status.time_range": "{start} 至 {end}",
   "status.title_starting": "{title} 即将开始",
   "status.title_starts_in": {"other": "{title} 将在 {n} 分钟后开始"},
+  "system.restarting": "会议室即将重启以完成系统更新",
+  "system.updating": "正在更新系统… {percent} %",
   "top.magnify": "放大",
   "top.magnify_by": "放大 {zoom}",
   "top.options": "选项",

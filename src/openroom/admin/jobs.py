@@ -59,6 +59,7 @@ COMMAND_TIMEOUT_S = 90            # systemctl restart waits for the agent to sto
 BUILD_TIMEOUT_S = 40 * 60         # an update's pip install on a Pi: the libraries come as wheels, but evdev compiles
 UPDATE_UNDER_WAY = "An update is under way: wait for it to finish"
 WIFI_UNDER_WAY = "A Wi-Fi change is under way: wait for it to finish"
+SYSTEM_UNDER_WAY = "The system is updating: wait for it to finish"
 
 # The journal job (Settings > Logs): the room software's log, newest first
 JOURNAL_UNIT = "openroom"
@@ -136,9 +137,11 @@ class Paths:
     install_dir: Path = Path("/opt/openroom")
     admin_dir: Optional[Path] = None
     nm_connections: Path = Path("/etc/NetworkManager/system-connections")   # NetworkManager's profiles (keyfiles), root's
+    reboot_flag: Path = Path("/run/reboot-required")    # Debian's and Ubuntu's mark that a package needs a restart (spec 2026-12-14)
+    boot_id: Path = Path("/proc/sys/kernel/random/boot_id")   # this boot's id: a restart needed before it is not needed after it
 
     def __post_init__(self):
-        for name in ("config_dir", "data_dir", "media_root", "install_dir", "nm_connections"):
+        for name in ("config_dir", "data_dir", "media_root", "install_dir", "nm_connections", "reboot_flag", "boot_id"):
             setattr(self, name, Path(getattr(self, name)))
         self.admin_dir = Path(self.admin_dir) if self.admin_dir is not None else self.data_dir.with_name(self.data_dir.name + "-admin")
 
@@ -202,6 +205,13 @@ class Host:
     sync: Callable[[], None] = os.sync           # a new release on the disk before its VERSION says it is whole
     ask_room: Callable[[str, int, str], Optional[Dict[str, Any]]] = ask_room   # GET <room page><path>: Wi-Fi asks it what it has seen
     new_uuid: Callable[[], str] = lambda: str(uuid.uuid4())                    # a new Wi-Fi profile's
+    # apt, with its progress lines as they come (openroom.admin.system.stream_command): (args, on_status, on_output, timeout)
+    stream: Optional[Callable[..., Tuple[int, str]]] = None
+
+    def __post_init__(self):
+        if self.stream is None:
+            from openroom.admin.system import stream_command   # (here: openroom.admin.system imports this module)
+            self.stream = stream_command
 
 
 # --- checks
@@ -351,11 +361,14 @@ class Jobs:
         self._watching = False
         self._updating = False                  # an update (or a switch back) from its check to its end: guarded by _watch_lock
         self._wifi_changing = False             # a Wi-Fi job, a change from its check to its end: guarded by _watch_lock
+        self._system_updating = False           # a system update (apt), from its start to its end: guarded by _watch_lock
         self._state_lock = threading.RLock()    # one change to the record at a time (it is read, changed and written whole)
         from openroom.admin.update import Updater  # (here: openroom.admin.update and openroom.admin.wifi import this module)
         from openroom.admin.wifi import WifiJobs
+        from openroom.admin.system import SystemUpdater
         self._updater = Updater(self)
         self._wifi = WifiJobs(self)
+        self._system = SystemUpdater(self)
         self.table: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
             "write_config": self.write_config,
             "save_credential": self.save_credential,
@@ -374,6 +387,9 @@ class Jobs:
             "wifi_scan": self._wifi.scan,
             "wifi_connect": self._wifi.connect,
             "wifi_forget": self._wifi.forget,
+            "system_status": self._system.system_status,
+            "system_check": self._system.system_check,
+            "system_upgrade": self._system.system_upgrade,
         }
 
     @property
@@ -788,7 +804,8 @@ class Jobs:
             logger.warning(f"Could not remove the old record {self._paths.legacy_state}: {e}")
         # The Wi-Fi first (the TV Pi back on a network that works is what everything after needs), and each on its own: one that
         # fails must neither stop the other nor stop the helper starting (a crash here would be a crash at every start).
-        for name, resume in (("Wi-Fi change", self._wifi.resume), ("update", self._updater.resume)):
+        for name, resume in (("Wi-Fi change", self._wifi.resume), ("update", self._updater.resume),
+                             ("system update", self._system.resume)):
             try:
                 resume()
             except Exception:  # noqa: BLE001
@@ -860,11 +877,14 @@ class Jobs:
 
     def reboot(self, args: Dict[str, Any]) -> Dict[str, Any]:
         """Reboot the TV Pi a moment after answering: the answer would otherwise wait on a machine that is going down. Not during an
-        update (one cut off is safe, but the person would only have to start it again)."""
+        update (one cut off is safe, but the person would only have to start it again), nor during a system update (apt cut off half
+        way leaves packages half configured)."""
         _only(args)
         with self._watch_lock:
             if self._updating:
                 raise JobError(UPDATE_UNDER_WAY)
+            if self._system_updating:
+                raise JobError(SYSTEM_UNDER_WAY)
             if self._wifi_changing:
                 raise JobError(WIFI_UNDER_WAY)
         self._host.background(self._reboot_soon)

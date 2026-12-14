@@ -554,6 +554,18 @@ class UpdateConfig:
 
 
 @dataclass
+class SystemUpdatesConfig:
+    """The room computer's own system packages, updated by apt through the root helper (spec 2026-12-14 automatic system updates): on
+    by default, once a night inside the window, only while the room is idle, and restarted inside the window when an update needs it.
+    A version from before this change does not know the section and passes over it."""
+    enabled: bool = True
+    window_start: str = "02:00"         # the computer's own time; a window may run past midnight (22:00 to 05:00)
+    window_end: str = "05:00"
+    booking_margin_minutes: int = 60    # no update, and no restart, this close to a booking's start
+    reboot: bool = True                 # restart inside the window when an update needs it
+
+
+@dataclass
 class SecurityConfig:
     """Security configuration."""
     admin_pin: str = ""  # For local UI access
@@ -580,6 +592,7 @@ class Config:
     dashboard: DashboardConfig = field(default_factory=DashboardConfig)
     control: ControlConfig = field(default_factory=ControlConfig)
     updates: UpdateConfig = field(default_factory=UpdateConfig)
+    system_updates: SystemUpdatesConfig = field(default_factory=SystemUpdatesConfig)   # the system's packages (spec 2026-12-14)
     security: SecurityConfig = field(default_factory=SecurityConfig)
 
     # Platform override (usually auto-detected)
@@ -613,6 +626,8 @@ class Config:
             config.building = BuildingConfig(**data["building"])
         if data.get("helpdesk") is not None:      # report a problem from the table (spec 2026-12-08)
             config.helpdesk = HelpdeskConfig(**data["helpdesk"])
+        if data.get("system_updates") is not None:   # the system's packages (spec 2026-12-14)
+            config.system_updates = SystemUpdatesConfig(**data["system_updates"])
 
         return config
 
@@ -781,6 +796,13 @@ class Config:
                 "auto_install": self.updates.auto_install,
                 "check_interval_hours": self.updates.check_interval_hours,
                 "channel": self.updates.channel,
+            },
+            "system_updates": {
+                "enabled": self.system_updates.enabled,
+                "window_start": self.system_updates.window_start,
+                "window_end": self.system_updates.window_end,
+                "booking_margin_minutes": self.system_updates.booking_margin_minutes,
+                "reboot": self.system_updates.reboot,
             },
             "security": {
                 "ssh_enabled": self.security.ssh_enabled,

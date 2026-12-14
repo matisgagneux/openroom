@@ -188,6 +188,14 @@ HELPDESK_WORDS = ("When you switch it on, a person at the room's table screen ca
                   "ticket is in English. One report every 10 minutes and 12 a day. Verified against stand-ins for GLPI's and Zammad's "
                   "APIs, a mail relay and a webhook, never with a real helpdesk in a real room.")
 GROUPS[HELPDESK] = ("Report a problem", HELPDESK_WORDS)
+# The room computer's own system packages (spec 2026-12-14 automatic system updates, openroom.control.system_updates): read at each
+# look of the room's, so live
+SYSTEM_UPDATES = "system_updates"
+SYSTEM_UPDATES_WORDS = ("The room computer installs the updates of its own system's packages (apt) by itself, once a night inside the "
+                        "window, only when no meeting is on and no booking starts soon, and restarts inside the window when an update "
+                        "needs it, announcing it on the screens 2 minutes before. Settings, then Software shows its progress and has "
+                        "Check now and Update now. Verified against stand-ins for apt and dpkg, never on a real room computer.")
+GROUPS[SYSTEM_UPDATES] = ("System updates", SYSTEM_UPDATES_WORDS)
 HELPDESK_KINDS = (("glpi", "GLPI, by its REST API"), ("zammad", "Zammad"), ("mail", "Mail to the helpdesk's address"),
                   ("webhook", "A webhook of your own (JSON)"))
 HELPDESK_URL = ("helpdesk.kind", ("glpi", "zammad", "webhook"))
@@ -208,6 +216,17 @@ SCHEMA: List[Setting] = [
     # The room's screens' language (spec 2026-11-29 room screens languages): each language named in its own words
     Setting("room.language", "Language", "room", "choice", choices=LANGUAGES,
             help="The words on the door sign, the TV and the table's everyday screens. Settings stays in English"),
+    # The system's packages (spec 2026-12-14): on by default, at night, only while the room is idle
+    Setting("system_updates.enabled", "Update the system by itself", "room", "switch", group=SYSTEM_UPDATES, live=True,
+            help="Off: the system is updated only by Update now in Settings, then Software"),
+    Setting("system_updates.window_start", "Updates from", "room", "time", step=15, group=SYSTEM_UPDATES, live=True,
+            help="The room computer's own time"),
+    Setting("system_updates.window_end", "Updates until", "room", "time", step=15, group=SYSTEM_UPDATES, live=True,
+            help="Before Updates from: the window runs past midnight"),
+    Setting("system_updates.booking_margin_minutes", "No update this close to a booking (minutes)", "room", "number", range=(0, 240),
+            integer=True, group=SYSTEM_UPDATES, live=True),
+    Setting("system_updates.reboot", "Restart when an update needs it", "room", "switch", group=SYSTEM_UPDATES, live=True,
+            help="Inside the window, while the room is idle. Off: Settings, then Software says a restart is needed"),
     # Calendar: the Google settings while the calendar is Google's, the Microsoft 365 ones while it is Microsoft's (spec 2026-11-29)
     Setting("calendar.providers", "Calendar", "calendar", "single", choices=CALENDARS,
             help="Where the room's bookings are read from, and where Use now, Book room and End now at the room's screens write them. "
@@ -724,6 +743,12 @@ def config_errors(data: Dict[str, Any], current: Optional[Dict[str, Any]] = None
         end = validate("calendar.booking_end", end) if end is not None else "18:00"
         if end <= start:
             errors["calendar.booking_end"] = "Bookings until must be after Bookings from"
+    if "system_updates.window_start" not in errors and "system_updates.window_end" not in errors:
+        start, end = (get_path(data, f"system_updates.window_{name}", None) for name in ("start", "end"))
+        start = validate("system_updates.window_start", start) if start is not None else "02:00"
+        end = validate("system_updates.window_end", end) if end is not None else "05:00"
+        if end == start:
+            errors["system_updates.window_end"] = "Updates until must not be Updates from"
     allow_outside = get_path(data, "notes.allow_outside", False)
     allow_outside = allow_outside is True or (isinstance(allow_outside, str) and allow_outside.strip().lower() in _TRUE)
     for path in NOTES_ADDRESSES:
