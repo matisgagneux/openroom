@@ -50,3 +50,14 @@ The license, as it comes with the model:
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
+
+---
+
+Geist, the room page's typeface, SIL Open Font License 1.1, from vercel/geist-font (commit d07fbc10040381664adb11ca590ba9402ee1914c):
+fonts/geist-400.woff2, fonts/geist-500.woff2 and fonts/geist-600.woff2 (Geist-Regular, Geist-Medium and Geist-SemiBold). The license, as it
+comes with the font, is fonts/geist-OFL.txt.
+
+---
+
+The room page's stylesheet, style.css, is built by Tailwind CSS v4.3.5 (MIT License, Copyright (c) Tailwind Labs, Inc.) from
+src/openroom/control/ui/room.css; the colours it names from Tailwind's palette are Tailwind's.

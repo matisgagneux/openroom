@@ -38,8 +38,9 @@ OpenRoom also stands on:
   fork where the way a room proves itself to the dashboard was designed: a key of its own for every room, enrollment
   tokens that work once and are kept only as hashes, and commands that wait for the room's answer;
 - everyone who has opened an issue, sent a fix or tried this software on hardware we do not have;
-- [Lucide](https://lucide.dev) for the icons (ISC license), [Lexend](https://www.lexend.com) for the typeface and
-  [Inter](https://rsms.me/inter/) for the logo's lettering (SIL Open Font License), and the photographers credited in
+- [Lucide](https://lucide.dev) for the icons (ISC license), [Lexend](https://www.lexend.com) and [Geist](https://vercel.com/font) for the typefaces,
+  [Inter](https://rsms.me/inter/) for the logo's lettering (SIL Open Font License), [shadcn/ui](https://ui.shadcn.com) for the room page's
+  look and [Tailwind CSS](https://tailwindcss.com) (MIT License) for building its stylesheet, and the photographers credited in
   [CREDITS.md](src/openroom/control/static/backgrounds/CREDITS.md) for the door sign's backgrounds;
 - [Silero VAD](https://github.com/snakers4/silero-vad) (MIT License), the model that tells speech from silence before
   meeting notes are sent ([CREDITS.md](src/openroom/notes/models/CREDITS.md)).

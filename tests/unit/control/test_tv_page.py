@@ -1,5 +1,5 @@
 """
-The TV screensaver page in the venv's Chromium: four styles from the status
+The TV screensaver page in the venv's Chromium: five styles from the status
 and bookings, switched in place when the room page picks another one
 (spec 2026-10-07 TV, section 4.1).
 """
@@ -473,4 +473,32 @@ def test_the_tv_clock_and_date_read_the_american_way_under_a_twenty_four_hour_lo
         page.wait_for_function("document.body.dataset.state === 'free'", timeout=5000)
         assert re.match(TWELVE_HOUR, page.locator("#clock").inner_text())
         assert re.match(AMERICAN_DATE, page.locator("#date").inner_text())
+        page.close()
+
+
+def test_panel_style_shows_the_photograph_the_clock_today_and_what_the_table_does(browser, midday):
+    """The panel (spec 2026-12-14 TV panel): the door sign's photograph, the room's name, and one card: the clock and today's bookings,
+    the one starting within ten minutes picked out, beside six icons that are not buttons."""
+    events = [event("e1", "Design review", 5), event("e2", "Planning", 120)]
+    with PageServer(calendar_events=events, room_name="Room 3") as server:   # at midday, so both bookings are today's
+        page = browser.new_page(viewport={"width": 1920, "height": 1080}, timezone_id=midday)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(f"http://127.0.0.1:{server.port}/tv", wait_until="networkidle")
+        page.wait_for_function("document.body.dataset.state === 'soon'", timeout=5000)   # five minutes before Design review
+        set_style(page, server, "panel")
+        page.wait_for_function("document.querySelectorAll('#panel-events li').length === 2", timeout=5000)
+        assert page.locator("#panel").is_visible() and page.locator("#headline").is_hidden() and page.locator("#clock").is_hidden()
+        assert page.locator("#panel-room").inner_text() == "Room 3"
+        assert page.locator("#panel-clock").inner_text() != "" and page.locator("#panel-date").inner_text() != ""
+        rows = page.locator("#panel-events li")
+        assert "Design review" in rows.nth(0).inner_text() and "Planning" in rows.nth(1).inner_text()
+        assert rows.nth(0).get_attribute("class") == "on" and "starting soon" in rows.nth(0).inner_text().lower()   # five minutes away (drawn in capitals)
+        assert rows.nth(1).get_attribute("class") is None
+        assert page.locator(".panel-actions li").count() == 6 and page.locator("button").count() == 0   # the TV has nothing to press
+        assert "skyline" in page.evaluate("document.body.style.getPropertyValue('--photo')")   # the sign's photograph, by default
+        card = page.locator(".panel-card").bounding_box()
+        assert card["x"] > 0 and card["y"] > 0 and card["x"] + card["width"] < 1920 and card["y"] + card["height"] < 1080   # on the screen
+        assert page.evaluate("document.documentElement.scrollHeight") <= 1080
+        assert errors == []
         page.close()

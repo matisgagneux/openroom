@@ -21,6 +21,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" pytest-xdist && .venv
 .venv/bin/pytest -q -p no:cacheprovider --deselect tests/unit/video/test_v4l2_camera.py::TestV4L2Camera::test_start
 .venv/bin/pytest -q -n 4 tests/unit/control/test_page.py          # the slow browser tests, in parallel
 .venv/bin/ruff check --select F src/openroom/control src/openroom/settings src/openroom/admin src/openroom/tv src/openroom/devices src/openroom/laptop src/openroom/scores src/openroom/meeting src/openroom/calendar src/openroom/core tools
+bash tools/build_room_css.sh                                       # the room page's style.css, from src/openroom/control/ui/room.css
 (cd src/openroom-dashboard/backend && npm ci && npm test && npm run build)
 (cd src/openroom-dashboard/frontend && npm ci && npm run build)
 docker run --rm -v "$PWD":/src:ro debian:trixie bash /src/.github/scripts/pc_install_check.sh   # a PC's install, for real, in a container
@@ -55,7 +56,8 @@ the same locally when you need all of it.
    Raspberry Pi. The room's pages are open on
    the local network over plain HTTP, and HTTPS protects only a screen that trusts the room's own authority. Do not write
    copy that promises more than `docs/reference.md` does.
-6. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it.
+6. **Every screen of the room page must fit 1280 by 800 without scrolling.** The page tests measure it. Its stylesheet is built:
+   edit `src/openroom/control/ui/room.css`, then run `bash tools/build_room_css.sh`; never edit `static/style.css` by hand (CI checks it).
 7. **Rendering a guide or running browser tests can leave a `core` file** in the repository root. Delete it; never
    commit it.
 8. **A Raspberry Pi and a PC are both room computers, and each has its own steps in the installers** (`main` and

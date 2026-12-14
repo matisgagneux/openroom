@@ -429,5 +429,13 @@ window.openroomCatalog = {"lang": "fa", "words": {
   "tv.preview": "پیش‌نمایش دوربین",
   "tv.preview_unavailable": "پیش‌نمایش دوربین در دسترس نیست",
   "tv.qr_label": "کد QR نشانی صفحهٔ اتاق",
-  "tv.scan": "یا آن را با دوربین گوشی اسکن کنید"
+  "tv.scan": "یا آن را با دوربین گوشی اسکن کنید",
+  "tv.panel_address": "صفحه میز: {address}",
+  "tv.panel_book": "رزرو اتاق",
+  "tv.panel_camera": "دوربین",
+  "tv.panel_foot": "روی صفحه میز",
+  "tv.panel_id": "شناسه جلسه",
+  "tv.panel_join": "پیوستن",
+  "tv.panel_now": "استفاده اکنون",
+  "tv.panel_remote": "کنترل تلویزیون"
 }, "same": ["meeting.switch"]};

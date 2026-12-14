@@ -3617,7 +3617,7 @@ def test_the_presets_the_pad_and_the_screensaver_picker_keep_their_plain_labels(
         assert all(label.strip() for label in presets.all_inner_texts())
         page.click("#back-from-camera")
         page.click("#open-screensaver")
-        assert page.locator("#screen-picker .button").count() == 4 and page.locator("#screen-picker svg").count() == 0
+        assert page.locator("#screen-picker .button").count() == 5 and page.locator("#screen-picker svg").count() == 0
         page.close()
 
 
@@ -4663,17 +4663,17 @@ def test_the_keys_wear_the_rooms_colours_and_show_pressed_and_shift_on(browser):
         def style(selector, prop, pseudo=None):
             return page.evaluate("([s, p, ps]) => getComputedStyle(document.querySelector(s), ps)[p]", [selector, prop, pseudo])
 
-        assert style("#keyboard", "backgroundColor") == "rgb(11, 18, 32)"                    # the tray: #0B1220
-        assert style("#keyboard .key[data-key='g']", "backgroundColor") == "rgb(31, 41, 55)"  # a key: surface-800
-        assert style("#keyboard .key[data-key='join']", "backgroundColor") == "rgb(27, 82, 229)"   # Join: the room's blue
+        assert style("#keyboard", "backgroundColor") == "rgb(244, 244, 245)"                    # the tray: zinc-100
+        assert style("#keyboard .key[data-key='g']", "backgroundColor") == "rgb(244, 244, 245)"  # a key: the card
+        assert style("#keyboard .key[data-key='join']", "backgroundColor") == "rgb(24, 24, 27)"   # Join: the primary
         touch(page, "#keyboard .key[data-key='g']", release=False)
-        assert style("#keyboard .key[data-key='g']", "backgroundColor") == "rgb(22, 36, 79)"  # pressed: navy-800
-        assert style("#key-preview", "backgroundColor") == "rgb(22, 36, 79)" and style("#key-preview", "color") == "rgb(255, 255, 255)"
+        assert style("#keyboard .key[data-key='g']", "backgroundColor") == "rgb(228, 228, 231)"  # pressed: muted
+        assert style("#key-preview", "backgroundColor") == "rgb(228, 228, 231)" and style("#key-preview", "color") == "rgb(9, 9, 11)"
         assert style("#key-preview", "fontSize") == "25.6px"                                  # the glyph at 1.6 rem
         lift(page, "#keyboard .key[data-key='g']")
-        assert style("#keyboard .key[data-key='g']", "backgroundColor") == "rgb(31, 41, 55)"  # and back
+        assert style("#keyboard .key[data-key='g']", "backgroundColor") == "rgb(244, 244, 245)"  # and back
         tap(page, "shift")
-        assert style("#keyboard .key[data-key='shift']", "backgroundColor") == "rgb(255, 255, 255)"   # Shift on shows white
+        assert style("#keyboard .key[data-key='shift']", "backgroundColor") == "rgb(9, 9, 11)"   # Shift on shows the ink
         assert page.locator("#keyboard .key[data-key='q']").inner_text() == "Q"              # and the caps are capitals
         assert "\N{BULLET}" not in style("#keyboard .key[data-key='shift'] .cap", "content", "::after")
         tap(page, "shift")                                                                    # the clock is held: a double tap, so a lock
@@ -4692,10 +4692,10 @@ def test_the_keyboard_key_caps_have_the_specs_radius_gaps_edge_and_colours(brows
 
         assert style("#keyboard .key[data-key='g']", "borderTopLeftRadius") == "8px"
         assert style("#keyboard .row", "columnGap") == "6px" and style("#keyboard", "rowGap") == "6px"
-        assert "rgba(255, 255, 255, 0.08)" in style("#keyboard .key[data-key='g']", "boxShadow")        # the lighter top edge
+        assert "rgba(9, 9, 11, 0.08)" in style("#keyboard .key[data-key='g']", "boxShadow")        # the lighter top edge
         assert style("#keyboard .key[data-key='g']", "fontSize") == "18.4px"                           # Lexend 1.15 rem
-        assert style("#keyboard .key[data-key='space']", "backgroundColor") == "rgb(31, 41, 55)"
-        assert style("#keyboard .key[data-key='shift']", "backgroundColor") == "rgb(23, 32, 51)"       # the function keys a shade down
+        assert style("#keyboard .key[data-key='space']", "backgroundColor") == "rgb(244, 244, 245)"
+        assert style("#keyboard .key[data-key='shift']", "backgroundColor") == "rgb(236, 236, 239)"       # the function keys a shade down
         page.close()
 
 
@@ -4721,9 +4721,9 @@ def test_the_three_picture_keys_of_the_keyboard_are_drawn_in_the_keys_own_colour
             assert drawn["size"] == [24, 24] and abs(drawn["dx"]) <= 1 and abs(drawn["dy"]) <= 1, (key, drawn)   # 24 px, in the middle of its key
             assert drawn["width"] == "2px" and drawn["cap"] == "round", (key, drawn)
             assert drawn["hidden"] == "true" and drawn["name"] == name and drawn["text"] == "", (key, drawn)        # drawn, not written; named for a screen reader
-            assert drawn["stroke"] == drawn["color"] == "rgb(255, 255, 255)", (key, drawn)                          # currentColor
+            assert drawn["stroke"] == drawn["color"] == "rgb(9, 9, 11)", (key, drawn)                          # currentColor
         tap(page, "shift")                                                                                          # Shift on: the key turns white
-        assert picture("shift")["stroke"] == "rgb(0, 22, 54)"                                                       # and its picture follows, dark (navy-900)
+        assert picture("shift")["stroke"] == "rgb(250, 250, 250)"                                                       # and its picture follows, on the ink
         page.close()
 
 
@@ -6469,7 +6469,7 @@ def test_options_leads_to_camera_framing_and_screensaver_and_back(browser):
         assert page.evaluate("document.body.dataset.view") == "options"
         page.click("#open-screensaver")
         assert page.evaluate("document.body.dataset.view") == "screensaver"
-        assert page.locator("#screen-picker button").count() == 4
+        assert page.locator("#screen-picker button").count() == 5
         page.click("#back-from-screensaver")
         page.click("#back-from-options")
         assert page.evaluate("document.body.dataset.view") == "idle" and page.locator("#link-form").is_visible()
@@ -7352,7 +7352,7 @@ def colour(page, selector):
 
 
 def test_the_section_labels_and_quiet_buttons_keep_their_colour_when_the_status_card_changes(browser):
-    periwinkle, white, card_blue, dark_blue = "rgb(189, 206, 255)", "rgb(255, 255, 255)", "rgb(27, 82, 229)", "rgb(0, 62, 188)"
+    periwinkle, white, card_blue, dark_blue = "rgb(113, 113, 122)", "rgb(9, 9, 11)", "rgb(24, 24, 27)", "rgb(24, 24, 27)"   # muted words, the ink, the primary (shadcn zinc)
     with PageServer(calendar_events=[event("c1", "Standup", -2)]) as server:   # happening now: the card turns light
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         page.goto(f"http://127.0.0.1:{server.port}/", wait_until="networkidle")
@@ -7367,7 +7367,7 @@ def test_the_section_labels_and_quiet_buttons_keep_their_colour_when_the_status_
         page.click("#link-form button[type=submit]")
         page.wait_for_function("document.body.dataset.state === 'error'", timeout=5000)
         assert colour(page, ".sound-section .kicker") == periwinkle and colour(page, ".camera-section .kicker") == periwinkle
-        assert colour(page, "#louder") == white and colour(page, "#screen-picker button") == white
+        assert colour(page, "#louder") == white and colour(page, "#screen-picker button") == "rgb(250, 250, 250)"   # the style in use: light on the primary
         assert colour(page, "#kicker") == dark_blue and colour(page, "#actions button") == dark_blue
         page.close()
 
@@ -8306,7 +8306,7 @@ def test_a_tv_that_is_off_shows_turn_on_and_one_tap_on_power_turns_it_on(browser
         assert status_line(page) == "Boardroom TV · Turn on"                     # Turn on in the place of the state
         turn_on = page.locator("#tv-turn-on")
         assert turn_on.is_visible() and turn_on.is_enabled()
-        assert page.locator("#tv-power").is_enabled() and page.locator("#tv-power").evaluate("b => getComputedStyle(b).backgroundColor") == "rgb(27, 82, 229)"   # the one filled button
+        assert page.locator("#tv-power").is_enabled() and page.locator("#tv-power").evaluate("b => getComputedStyle(b).backgroundColor") == "rgb(24, 24, 27)"   # the one filled button
         for key in page.locator("#tv-remote [data-tv]").all():                   # nothing else can do anything while the TV is off
             if key.get_attribute("data-tv") != "power:toggle":
                 assert key.is_disabled(), key.get_attribute("data-tv")
@@ -8823,7 +8823,7 @@ def test_a_dpad_sector_lights_while_it_is_pressed(browser):
         page.mouse.down()
         pressed = fill()
         page.mouse.up()
-        assert pressed != resting and pressed == "rgb(22, 36, 79)"               # navy, the room page's pressed colour
+        assert pressed != resting and pressed == "rgb(228, 228, 231)"               # the room page's pressed colour (shadcn's muted)
         page.close()
 
 
@@ -9006,8 +9006,8 @@ def test_the_remote_wears_the_same_colours_in_a_meeting_as_outside_one(browser):
             colours.append(page.evaluate("""() => ['#tv-power', '[data-tv="key:HOME"]'].map(s => { const c = getComputedStyle(document.querySelector(s));
                 return [c.backgroundColor, c.borderTopColor, c.color]; })"""))
             page.close()
-    assert colours[0] == colours[1] == [["rgb(27, 82, 229)", "rgb(27, 82, 229)", "rgb(255, 255, 255)"],      # Power, filled, as the TV is off
-                                        ["rgba(0, 0, 0, 0)", "rgb(189, 206, 255)", "rgb(255, 255, 255)"]]   # a quiet key: outlined in periwinkle
+    assert colours[0] == colours[1] == [["rgb(24, 24, 27)", "rgb(24, 24, 27)", "rgb(250, 250, 250)"],      # Power, filled, as the TV is off
+                                        ["rgba(0, 0, 0, 0)", "rgb(113, 113, 122)", "rgb(9, 9, 11)"]]   # a quiet key: outlined in periwinkle
 
 
 def test_the_remotes_buttons_are_not_replaced_while_the_status_polls_or_the_state_changes(browser):
@@ -9584,7 +9584,7 @@ def test_the_modes_row_turns_the_disc_into_a_trackpad_for_each_target_and_back(b
         assert disc.get_attribute("data-mode") == "pointer" and page.locator("#tv-trackpad").get_attribute("data-target") == "tv"
         assert page.locator("#tv-trackpad").is_visible() and page.locator("#tv-middle").is_hidden()
         assert [page.locator(s).get_attribute("aria-pressed") for s in ("#tv-pointer", "#tv-pi-mouse")] == ["true", "false"]
-        assert filled("#tv-pointer") == "rgb(27, 82, 229)" and filled("#tv-pi-mouse") == "rgba(0, 0, 0, 0)"    # blue when on
+        assert filled("#tv-pointer") == "rgb(24, 24, 27)" and filled("#tv-pi-mouse") == "rgba(0, 0, 0, 0)"    # blue when on
         assert page.locator("#tv-trackpad-lead").inner_text() == "Move one finger to move the TV's cursor"
         assert page.locator("#tv-trackpad-how").inner_text() == "Tap to click · Two fingers to scroll · Press and hold, then move, to drag"
         assert status_line(page) == "Boardroom TV · On · HDMI 1 (OpenRoom) · Pointer on"
@@ -10438,14 +10438,14 @@ def test_the_trackpad_and_the_surface_answer_a_touch_within_the_frame_and_leave_
         def look(selector):
             return page.locator(selector).evaluate("n => [n.classList.contains('touching'), getComputedStyle(n).backgroundColor]")
 
-        for selector, resting in ((PAD, "rgb(11, 18, 32)"), (SURFACE, "rgb(11, 18, 32)")):
+        for selector, resting in ((PAD, "rgb(244, 244, 245)"), (SURFACE, "rgb(244, 244, 245)")):
             if selector == PAD:
                 page.click("#tv-pointer")
             else:
                 page.click("#tv-fullscreen")
             assert look(selector) == [False, resting]                                                # the tray
             touch_event(page, selector, "down", 100, 300)                                                  # (no frame has run: the page answers in the event itself)
-            assert look(selector) == [True, "rgb(22, 36, 79)"]                                       # navy, the page's pressed colour
+            assert look(selector) == [True, "rgb(228, 228, 231)"]                                       # the page's pressed colour (muted)
             touch_event(page, selector, "down", 200, 300, 2)
             touch_event(page, selector, "up", 100, 300)
             assert look(selector)[0] is True                                                         # (a finger is still down)
@@ -10588,10 +10588,10 @@ def test_the_modes_row_and_the_surface_wear_the_same_colours_in_a_meeting_as_out
                 const c = getComputedStyle(document.querySelector(s)); return [c.backgroundColor, c.borderTopColor, c.color]; })"""))
             page.close()
     assert colours[0] == colours[1]                                                                  # the same in a call as out of one
-    blue, clear, periwinkle = "rgb(27, 82, 229)", "rgba(0, 0, 0, 0)", "rgb(189, 206, 255)"
+    blue, clear, periwinkle = "rgb(24, 24, 27)", "rgba(0, 0, 0, 0)", "rgb(113, 113, 122)"
     assert [c[0] for c in colours[0]] == [blue, clear, clear, blue, blue, clear]                     # Pointer is on, the other two are not; Done and the target that is on are blue
     assert [colours[0][i][1] for i in (1, 2)] == [periwinkle, periwinkle] and colours[0][3][1] == blue    # the two that are off are outlined; Done is filled to its edge
-    assert all(c[2] == "rgb(255, 255, 255)" for c in colours[0])
+    assert all(c[2] == ("rgb(250, 250, 250)" if c[0] == blue else "rgb(9, 9, 11)") for c in colours[0])   # the ink, light on the primary
 
 
 def laid_out(page):
@@ -10814,7 +10814,7 @@ def test_the_pad_shows_a_hold_is_armed_once_the_finger_has_rested_long_enough_an
         page, log = pad_page(browser, server, "#tv-pointer")
         if open_surface:
             page.click("#tv-fullscreen")
-        blue = "rgb(27, 82, 229)"
+        blue = "rgb(24, 24, 27)"   # the primary
         resting = edge(page, selector)
         assert resting[0] is False and blue not in resting[1] + resting[2]
         touch_event(page, selector, "down", 300, 300)

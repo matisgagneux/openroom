@@ -429,5 +429,13 @@ window.openroomCatalog = {"lang": "id", "words": {
   "tv.preview": "Pratinjau kamera",
   "tv.preview_unavailable": "Pratinjau kamera tidak tersedia",
   "tv.qr_label": "Kode QR alamat halaman ruangan",
-  "tv.scan": "Atau pindai dengan kamera ponsel"
+  "tv.scan": "Atau pindai dengan kamera ponsel",
+  "tv.panel_address": "Layar meja: {address}",
+  "tv.panel_book": "Pesan ruangan",
+  "tv.panel_camera": "Kamera",
+  "tv.panel_foot": "Di layar meja",
+  "tv.panel_id": "ID rapat",
+  "tv.panel_join": "Gabung",
+  "tv.panel_now": "Pakai sekarang",
+  "tv.panel_remote": "Remote TV"
 }, "same": ["common.comma", "laptop.laptop", "meeting.chat", "meeting.chat_count", "meeting.host", "meeting.reaction.wow", "meeting.switch", "report.category.tv", "top.tv"]};

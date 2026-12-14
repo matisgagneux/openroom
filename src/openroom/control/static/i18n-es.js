@@ -429,5 +429,13 @@ window.openroomCatalog = {"lang": "es", "words": {
   "tv.preview": "Vista previa de la cámara",
   "tv.preview_unavailable": "Vista previa de la cámara no disponible",
   "tv.qr_label": "Código QR de la dirección de la página de la sala",
-  "tv.scan": "O escanéalo con la cámara de un móvil"
+  "tv.scan": "O escanéalo con la cámara de un móvil",
+  "tv.panel_address": "Pantalla de la mesa: {address}",
+  "tv.panel_book": "Reservar sala",
+  "tv.panel_camera": "Cámara",
+  "tv.panel_foot": "En la pantalla de la mesa",
+  "tv.panel_id": "ID de reunión",
+  "tv.panel_join": "Unirse",
+  "tv.panel_now": "Usar ahora",
+  "tv.panel_remote": "Mando de la TV"
 }, "same": ["booking.length_minutes", "calendar.google", "common.comma", "meeting.chat", "meeting.chat_count", "meeting.switch", "report.category.tv", "top.tv"]};

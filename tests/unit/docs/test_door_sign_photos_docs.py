@@ -166,8 +166,9 @@ def test_the_docs_say_what_was_run_and_what_was_not():
 
 
 def test_what_is_not_built_is_said():
-    for said in ("a slide show of several pictures", "pictures from a USB stick", "photographs on the TV's screensaver",
+    for said in ("a slide show of several pictures", "pictures from a USB stick", "a photograph of the TV's own (it shows the sign's)",
                  "sending pictures to many rooms from the dashboard"):
         assert said in SECTION, said
-    for script in ("tv.js", "tv.css", "tv.html"):                           # the TV's screensaver shows no photograph, as the docs say
-        assert "backgrounds/" not in (STATIC / script).read_text(encoding="utf-8") and "/api/sign/pictures" not in (STATIC / script).read_text(encoding="utf-8")
+    assert "The TV's **Panel** screensaver shows the door sign's photograph too, its own pictures included" in SECTION
+    tv = (STATIC / "tv.js").read_text(encoding="utf-8")                      # the panel (spec 2026-12-14 TV panel) takes the sign's choice
+    assert "settings.sign_background" in tv and "/static/backgrounds/" in tv and "/api/sign/pictures/" in tv

@@ -429,5 +429,13 @@ window.openroomCatalog = {"lang": "de", "words": {
   "tv.preview": "Kameravorschau",
   "tv.preview_unavailable": "Kameravorschau nicht verfügbar",
   "tv.qr_label": "QR-Code der Adresse der Raumseite",
-  "tv.scan": "Oder scanne sie mit der Kamera eines Handys"
+  "tv.scan": "Oder scanne sie mit der Kamera eines Handys",
+  "tv.panel_address": "Tischbildschirm: {address}",
+  "tv.panel_book": "Raum buchen",
+  "tv.panel_camera": "Kamera",
+  "tv.panel_foot": "Am Tischbildschirm",
+  "tv.panel_id": "Meeting-ID",
+  "tv.panel_join": "Beitreten",
+  "tv.panel_now": "Jetzt nutzen",
+  "tv.panel_remote": "TV-Fernbedienung"
 }, "same": ["common.comma", "laptop.laptop", "meeting.chat", "meeting.chat_count", "meeting.host", "meeting.layout", "meeting.layout.spotlight", "meeting.reaction.wow", "meeting.switch", "report.category.tv", "top.touchpad", "top.tv"]};
