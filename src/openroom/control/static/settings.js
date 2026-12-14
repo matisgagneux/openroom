@@ -41,6 +41,7 @@
     { key: "check", label: "Check", icon: "check" },
     { key: "logs", label: "Logs", icon: "list" },
     { key: "software", label: "Software", icon: "refresh-cw" },
+    { key: "reset", label: "Reset", icon: "rotate-ccw" },             // repair, reset the settings, factory reset (spec 2026-12-14, settings-reset.js)
     { key: "security", label: "Security", icon: "lock", draw: drawSecurity },
   ];
 

@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "de", "words": {
   "tv.preview": "Kameravorschau",
   "tv.preview_unavailable": "Kameravorschau nicht verfügbar",
   "tv.qr_label": "QR-Code der Adresse der Raumseite",
+  "tv.recovered_config": "Der Raum hielt beim Start immer wieder an: Er nutzt wieder die Einstellungen, mit denen er zuletzt gestartet ist.",
+  "tv.recovered_release": "Der Raum hielt beim Start immer wieder an: Er ist zur vorher genutzten Version zurückgekehrt.",
+  "tv.recovery_hint": "Wenn es wieder passiert: Options, Settings, Reset auf dem Tischbildschirm.",
   "tv.scan": "Oder scanne sie mit der Kamera eines Handys"
 }, "same": ["common.comma", "laptop.laptop", "meeting.chat", "meeting.chat_count", "meeting.host", "meeting.layout", "meeting.layout.spotlight", "meeting.reaction.wow", "meeting.switch", "report.category.tv", "top.touchpad", "top.tv"]};

@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "pt", "words": {
   "tv.preview": "Prévia da câmera",
   "tv.preview_unavailable": "Prévia da câmera indisponível",
   "tv.qr_label": "Código QR do endereço da página da sala",
+  "tv.recovered_config": "A sala parava repetidamente ao iniciar: voltou às definições com que iniciou da última vez.",
+  "tv.recovered_release": "A sala parava repetidamente ao iniciar: voltou à versão que usava antes.",
+  "tv.recovery_hint": "Se voltar a acontecer: Options, Settings, Reset no ecrã da mesa.",
   "tv.scan": "Ou escaneie com a câmera de um celular"
 }, "same": ["booking.length_minutes", "common.comma", "meeting.chat", "meeting.chat_count", "meeting.layout", "meeting.switch", "report.category.tv", "top.touchpad", "top.tv"]};

@@ -55,6 +55,7 @@ def main(argv=None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     jobs = Jobs(Host(paths=Paths(), owner=args.owner, group=group))
     jobs.resume()
+    jobs.safe_mode.start()     # the crash-loop watch (spec 2026-12-14 system reset): a room that keeps stopping at its start
     try:
         asyncio.run(_serve(AdminServer(args.socket, jobs.table, group=group)))
     except KeyboardInterrupt:

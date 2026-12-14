@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "fa", "words": {
   "tv.preview": "پیش‌نمایش دوربین",
   "tv.preview_unavailable": "پیش‌نمایش دوربین در دسترس نیست",
   "tv.qr_label": "کد QR نشانی صفحهٔ اتاق",
+  "tv.recovered_config": "اتاق هنگام راه‌اندازی بارها متوقف شد، پس به تنظیماتی برگشت که آخرین بار با آن‌ها راه‌اندازی شده بود.",
+  "tv.recovered_release": "اتاق هنگام راه‌اندازی بارها متوقف شد، پس به نسخه‌ای برگشت که پیش‌تر اجرا می‌کرد.",
+  "tv.recovery_hint": "اگر دوباره رخ داد: Options، سپس Settings، سپس Reset روی صفحهٔ میز.",
   "tv.scan": "یا آن را با دوربین گوشی اسکن کنید"
 }, "same": ["meeting.switch"]};

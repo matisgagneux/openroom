@@ -149,7 +149,7 @@ def test_settings_has_a_door_sign_pictures_page_and_the_menu_still_fits(browser)
         assert item.inner_text().strip() == "Door sign pictures"
         assert item.locator("svg.icon use").get_attribute("href") == "#icon-image"
         assert page.evaluate("document.getElementById('icon-image') !== null")          # the symbol is in the page's icon sheet
-        assert page.locator("#settings-menu .menu-item").count() == 13 and rows_of(page, "#settings-menu .menu-item") == 4
+        assert page.locator("#settings-menu .menu-item").count() == 14 and rows_of(page, "#settings-menu .menu-item") == 4   # with Reset (spec 2026-12-14)
         assert fits(page)
         item.click()
         assert page.locator("#settings-title").inner_text() == "Door sign pictures"

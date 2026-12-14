@@ -153,3 +153,8 @@ body[data-preview="on"] .brand-logo, body[data-preview="on"] .bounce-logo, body[
 .notes-badge.paused { background: #4B5565; }
 .notes-badge.paused .notes-dot { background: transparent; border: 3px solid #fff; }
 [dir="rtl"] .notes-badge { right: auto; left: var(--gutter); }
+/* A room that kept stopping at its start (spec 2026-12-14 system reset): what was put back, at the foot of the screen, left of the notes badge */
+.recovery-notice { position: fixed; left: var(--gutter); bottom: var(--gutter); z-index: 5; margin: 0; max-width: 60vw; padding: 12px 24px;
+                   border-radius: 12px; background: #4B5565; color: #fff; font-size: clamp(1rem, 1.4vw, 1.5rem); }
+.recovery-notice[hidden] { display: none; }
+[dir="rtl"] .recovery-notice { left: auto; right: var(--gutter); }

@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "id", "words": {
   "tv.preview": "Pratinjau kamera",
   "tv.preview_unavailable": "Pratinjau kamera tidak tersedia",
   "tv.qr_label": "Kode QR alamat halaman ruangan",
+  "tv.recovered_config": "Ruangan terus berhenti saat dimulai: ruangan kembali ke pengaturan yang terakhir dipakai saat berhasil dimulai.",
+  "tv.recovered_release": "Ruangan terus berhenti saat dimulai: ruangan kembali ke versi yang dijalankan sebelumnya.",
+  "tv.recovery_hint": "Jika terjadi lagi: Options, Settings, Reset di layar meja.",
   "tv.scan": "Atau pindai dengan kamera ponsel"
 }, "same": ["common.comma", "laptop.laptop", "meeting.chat", "meeting.chat_count", "meeting.host", "meeting.reaction.wow", "meeting.switch", "report.category.tv", "top.tv"]};

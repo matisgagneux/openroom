@@ -133,7 +133,7 @@ def test_the_overlay_the_docs_describe_is_the_style_sheets():
 
 def test_the_page_is_in_the_settings_menu_where_the_docs_put_it():
     menu = re.findall(r'\{ key: "[a-z]+", label: "([^"]+)"', (STATIC / "settings.js").read_text(encoding="utf-8"))
-    assert len(menu) == 13 and menu.index("Door sign pictures") == menu.index("Laptop switch") + 1 == menu.index("AI & dashboard") - 1
+    assert len(menu) == 14 and menu.index("Door sign pictures") == menu.index("Laptop switch") + 1 == menu.index("AI & dashboard") - 1
     rows = re.findall(r"^\| \*\*([^*]+)\*\* \|", (REPO / "docs" / "reference.md").read_text(encoding="utf-8").split("### The pages")[1].split("**Saving.**")[0], re.M)
     assert rows == menu                                                    # the reference's table of pages, in the menu's order
     assert "| **Door sign pictures** | The room's own photographs for the door sign: **Add pictures**" in REFERENCE

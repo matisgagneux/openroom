@@ -39,7 +39,7 @@ against stand-ins, is in one table: [What is verified, and what is not](#what-is
     [Auto framing and counting people](#auto-framing-and-counting-the-people-in-the-room),
     [capturing Meet's page](#capture-google-meets-page), [Mic level](#mic-level),
     [your own photographs on the door sign](#your-own-photographs-on-the-door-sign),
-    [the door sign as device owner](#the-door-sign-as-the-panels-device-owner),
+    [the door sign as device owner](#the-door-sign-as-the-panels-device-owner), [reset a room](#reset-a-room),
     [the hands-on checklist](#hands-on-checklist)
   - [The room's language](#the-rooms-language): the door sign, the TV and the table's everyday screens in eleven languages
   - [HTTPS on the room's pages](#https-on-the-rooms-pages): the room's own certificate authority, and how a screen comes to trust it
@@ -2650,6 +2650,7 @@ config names another.
 | `/var/lib/openroom/https/` | The room's own certificate authority and the certificate its HTTPS port serves: `authority-key.pem`, `authority.pem`, `server-key.pem` and `server.pem`, mode 600 in a folder of mode 700 ([HTTPS on the room's pages](#https-on-the-rooms-pages)). |
 | `/var/lib/openroom/notes/` | Meeting notes: one file per meeting, named by the SHA-256 of its link's id, mode 600 in a folder of mode 700, encrypted under the link's key, which is nowhere on the device; each deleted after **Keep notes for (hours)** ([Meeting notes](#meeting-notes)). |
 | `$XDG_RUNTIME_DIR/openroom-notes/` (`/run/user/<uid>/openroom-notes/`) | The recording of the meeting whose notes are being taken (`take-<n>.wav`, the room's microphone, and in a Jitsi call `call-<n>.wav`, what the room's speaker plays), in memory only, emptied at every stop, every failure and every start of the room software. |
+| `/var/lib/openroom/recovery-notice.json` | What the TV and **Settings**, **Reset** say after the root helper put back what a room that kept stopping at its start last started with; written by the helper, there until hidden ([Reset a room](#reset-a-room)). |
 | `/var/lib/openroom/meet-capture-<UTC time>.zip` | Captures of Google Meet's page, the newest three. |
 | `/var/lib/openroom-admin/` | The root helper's own record, root's alone (mode 700). `/run/openroom-admin.sock` is its socket. |
 | `openroom.service`, `openroom-admin.service` | The room software and its root helper, under `/etc/systemd/system`. |
@@ -2701,6 +2702,7 @@ trusts the room's own authority, they do not, and **Security** can keep Settings
 | **Check** | **Calendar**, **TV**, **Laptop switch**, **Google sign-in**, **Zoom keys**, **Dashboard**, **HTTPS**, **Building systems**, **Report a problem**, **Send a test** and **Element Call**: one button each, and the answer in the words the `--check-…` commands print (**Dashboard** has no command: it says whether the room is connected to the dashboard and as which device, or why not and what to do, such as enrolling again with a new token; it opens no connection of its own. **HTTPS** has none either: it opens one connection to the room's own HTTPS port, as a screen that trusts the room's authority, and says what the certificate names and until when it and the authority last. **Building systems** has none either: it says where the room's MQTT publisher stands, from what it knows, and opens no connection. **Report a problem** has none either: it reaches the helpdesk as a report would and opens no ticket. **Element Call** has none either: it says the Element Call servers and the room account as Settings has them, and each Matrix session the room could not sign out yet, with since when and why, never its token; it opens no connection). **Send a test** sends one short file or test webhook to the meeting notes' destination ([The notes sent to your own tools](#the-notes-sent-to-your-own-tools)). Below them, **Capture the next Google Meet call** with **Screenshots**, **1 / 3 / 5 min**, **Cancel** and **Download** (see Capture Google Meet's page below). The calendar and Zoom checks read the config file as it is now, so a key saved a moment ago is checked before the restart that puts it to use; the TV check looks through the room's own connection to the TV (it opens no second one), and the laptop check only looks. None is refused in a meeting, and each stops after 60 seconds. |
 | **Logs** | The room software's log (`journalctl -u openroom`, read by the root helper), newest first, 200 lines at a time with **Load more**; **All** or **Warnings and errors**. Under systemd the agent now gives each line its level, which the filter needs; lines written before this release stay at info in the journal, though the page still shows the level their text says. The installer keeps the journal across restarts (`/etc/systemd/journald.conf.d/90-openroom.conf`, at most 200 MB: Raspberry Pi OS keeps it in memory only); a TV Pi installed before that keeps it once someone runs `sudo bash installer/install.sh` again, or the lines in that file are written by hand and `sudo systemctl restart systemd-journald` run. During a Zoom call, what Zoom's page prints as errors and warnings is written too, each line once (`openroom.meeting.zoom_page`, whether or not the agent runs with `-v`). |
 | **Software** | A card per device: its version, the newest on GitHub (or on the mirror root named), the changes between, **Update**, **Reboot** (a second tap) and, for the TV Pi, **Restart room software** and **Switch back to** the version before; **Update all**; **Devices waiting to join**, with **Allow** and **Refuse**. |
+| **Reset** | **Repair**, **Reset settings** (with **Keep the keys**, **Keep the PIN** and **Keep the HTTPS authority**) and **Factory reset** (the PIN again and `RESET` typed), each with a second tap; what the last reset did; and, after the room kept stopping at its start, what the root helper put back, with **Hide this notice** ([Reset a room](#reset-a-room)). |
 | **Security** | Change the PIN. Under it, **HTTPS**: where it is, whether this screen is on it, the authority's fingerprint, **Make a new authority** and **Settings over HTTPS only** ([HTTPS on the room's pages](#https-on-the-rooms-pages)). |
 
 **Saving.** Every field is checked before anything is written; a refused value says
@@ -2745,7 +2747,8 @@ puts back),
 under `/media/*/*/`, 64 KB at most), `restart` and `restart_status`, `reboot`,
 `set_timezone` (one of the time zones the machine knows, by name, handed to
 `timedatectl set-timezone`), `journal`, `version`, `update`, `update_status` and `rollback`, and `wifi_status`,
-`wifi_scan`, `wifi_connect` and `wifi_forget`. It never runs a shell (every command is
+`wifi_scan`, `wifi_connect` and `wifi_forget`, and `reset`, `reset_status` and `safe_mode_status`
+([Reset a room](#reset-a-room)). It never runs a shell (every command is
 an argument list) and checks every argument. Its own record (restarts, the last config
 write, updates, the release kept before, Wi-Fi changes) is in `/var/lib/openroom-admin`,
 root's alone (mode 700), so the room's user cannot steer what root does. The room
@@ -3134,6 +3137,63 @@ room has a **Door sign camera password** (**Settings**, then **Devices**). Witho
 says what it cannot do. [android/door-sign/README.md](../android/door-sign/README.md)
 has the setup, the release key, how a release is published and the panel's checklist.
 
+### Reset a room
+
+When something has gone wrong, a room can be brought back to a working state at three levels, from the gentlest to the
+strongest: **Settings**, then **Reset** on the room page, or `openroom-reset` as root over SSH when the room page itself
+does not work ([spec](../docs/superpowers/specs/2026-12-14-system-reset-design.md)). The root helper does the work, with
+the commands named here and no others. **It is tested against stand-ins only: no reset has been run on a Raspberry Pi,
+on real PC hardware or in a real room.**
+
+| Level | What it does | What it deletes | What it keeps |
+|---|---|---|---|
+| **Repair** | Runs `dpkg --configure -a` and `apt-get -f install` (a package state an update or a power cut left half done), checks that the running release of the room software imports, then restarts the room software, and the TV's browser with it, and watches it come back for 2 minutes as **Restart now** does. | Nothing. | Everything. |
+| **Reset settings** | Stops the room software, writes `/etc/openroom/config.yaml` back to the config the installer writes for a room on its first run, then starts the room software and watches it. | The room page's own choices (`control-settings.json`: the screensaver, the door sign's look, the camera's home and presets, the key click, the mic level). Unless **Keep the keys**: every key file under `/etc/openroom` (`*-credentials.json` and `google-service-account.json`) and the Google sign-in (`/var/lib/openroom/meet-profile/`). Unless **Keep the PIN**: `settings-pin.json`. Unless **Keep the HTTPS authority**: the `https/` folder (the room makes a new authority as it starts, and every screen must trust it again). | The room's name and language; where the room page listens (`control.host`, `port` and `https_port`) and the config's `data_dir`; the previous config, as `config.yaml.1`; the Wi-Fi and the network; the TV the room is paired with, the table screens and door signs that joined, the bookings, the meeting notes, the door sign's own pictures and the dashboard identity (`dashboard-state.json`: the dashboard is off in the new config, and the room keeps the identity it had when the dashboard is turned on again with its address). With **Keep the keys**, the lines of the config that name the key files and the Google sign-in's folder, so that the keys are still the room's (which calendar the room reads, and the rest, are chosen again). The PIN and the HTTPS authority are kept unless their switch says otherwise. |
+| **Factory reset** | Stops the room software, writes the first-run config, named after the machine as a first install names it, writes the first-run mark (`/var/lib/openroom/first-run`), then reboots the room computer. The room starts on its first run ([A room's first run](#a-rooms-first-run)): the TV says where the room page is, and **Settings** asks to choose a PIN. | `config.yaml.1` to `.5` and `config.yaml.good`, every key file under `/etc/openroom`, and everything in `/var/lib/openroom`: the Google sign-in, the PIN, the HTTPS authority, the notes, the bookings and the calendar caches, the dashboard identity, the paired TV and its keys, the table screens and door signs that joined, the door sign's downloads and pictures, Microsoft's calling library for Teams. A link there is removed as a link; what it points to is not touched. | The installed software (`/opt/openroom`, its releases and the meeting browser); the network (NetworkManager and its Wi-Fi are not touched); where the room page listens; `/etc/openroom/update-source.json`; any other file in `/etc/openroom` the room does not know; the root helper's own record (`/var/lib/openroom-admin`) and the journal. A Google sign-in kept outside the data directory (a config that named another `google_profile_dir`) is not deleted. |
+
+**On the room page.** **Settings**, then **Reset** has the three, each with its words and its button. Each asks for a
+second tap. **Reset settings** has three switches, **Keep the keys** (off), **Keep the PIN** (on) and **Keep the HTTPS
+authority** (on). **Factory reset** asks for the PIN again, which counts towards the lock-out as a wrong one at the pad
+does, and for the word `RESET` typed. None is done during a meeting ("Leave the meeting first") or while Laptop mode has
+the camera, and none while an update, a restart, a Wi-Fi change or another reset is under way: the helper refuses, in
+words. The room software stops for a reset of the settings and for a factory reset, so the TV goes dark for a moment and
+the page waits for the room to answer again, then loads itself afresh. Under the three, the page says what the last reset
+did. The routes: `GET /api/settings/reset` and `POST /api/settings/reset` (`{"level": "repair" | "settings" | "factory",
+"keep_keys", "keep_pin", "keep_https", "pin", "confirm"}`), both behind the PIN.
+
+**Over SSH.** `sudo /opt/openroom/venv/bin/openroom-reset --repair`, `--settings` (with `--keep-keys`, `--forget-pin` and
+`--new-https`), `--factory`, or `--status` for how the last one went. It lists what the reset deletes and what it keeps,
+then asks: y for a repair or a reset of the settings, the word `RESET` typed for a factory reset; `--yes` asks nothing,
+for scripts. It does not ask for the PIN: whoever is root on the room computer can read and delete the PIN file already.
+It asks the root helper when the helper answers, and prints the reset's lines as the helper writes them; when the helper
+does not answer (or is from a release before resets), it does the same work itself, refused all the same during a
+meeting and while the helper's record says an update is under way. The command comes with the room software from this
+release on: a room computer updated to it has it, and one installed before has it after its next update. It is not on
+`sudo`'s path: give its whole path.
+
+**What is written down.** Each step goes to the journal (`journalctl -u openroom-admin`), each deleted path as a warning,
+and the helper keeps the last reset's record in `/var/lib/openroom-admin`, which a factory reset keeps: its level, when,
+its lines, what it deleted and what it kept. A reset cut off by a power cut is closed at the helper's next start as "The
+reset was cut off before it was finished: run it again".
+
+**A room that keeps stopping at its start.** systemd starts the room software again 10 seconds after it stops, for ever.
+The root helper looks every 30 seconds at how many times systemd has done so (`NRestarts`) and whether the room answers
+`GET /api/status`. When systemd has restarted it 5 times since it last answered, and the desktop's display is there
+(`openroom.service` waits for it: a room computer whose desktop has not started is not counted), the helper takes one
+step, each once: first, when the config is not the one the room last started with, it puts `config.yaml.good` back (the
+other kept as `config.yaml.1`) and restarts the room; then, when a release is kept before the running one and its own
+helper starts, it switches back to it, as **Switch back** does, and watches it for 3 minutes (if that release does not
+answer either, the update's own watch goes back to the one before). After both, it gives up, says so in the journal, and
+leaves the room as it is: the way back is `openroom-reset` over SSH, or the installer. It stands aside while it restarts
+the room itself (a restart, an update, a Wi-Fi change or a reset). When the room answers again after a step, the TV says
+what was put back at the foot of its screen ("The room kept stopping as it started: it went back to the settings it last
+started with.", or "… to the version it ran before."), with "If it happens again: Options, Settings, Reset on the table
+screen.", and **Settings**, **Reset** says the same with **Hide this notice**: for a day, or until it is hidden. The helper
+writes that notice to `/var/lib/openroom/recovery-notice.json` (the room's user's file; the helper never reads it), and
+`/api/status` carries it as `recovery` (`{"state", "what", "at"}`, no key without one). A release switched back to that is
+from before this one says nothing of it on its screens. **Tested against stand-ins for systemd only: no room has been
+seen in such a loop.**
+
 ### Hands-on checklist
 
 What the fakes in the tests cannot prove, to try once on a real room:
@@ -3168,6 +3228,7 @@ What the fakes in the tests cannot prove, to try once on a real room:
   start it: note what it shows until the network has set its clock (the kiosk command waits two minutes for the room's
   certificate to check, and then opens the browser whatever the answer).
 - **Languages:** choose another language under **Settings**, **Room**, **Language** and restart: the table screen, the TV and every door sign come back in it, and a room in Japanese or Chinese draws their letters (a typeface for them installed, [The room's language](#the-rooms-language)). Put it back to English.
+- **Reset:** **Repair**, then **Reset settings** with each switch, then **Factory reset**: the room comes back, then reboots into its first run with the Wi-Fi it had. The same with `openroom-reset` over SSH, with the helper stopped. Make the room software stop at its start (a broken config saved by hand, then a release that does not start): the helper puts back what it last started with, and the TV says so.
 - **The door sign:** the checklist in `android/door-sign/README.md`.
 
 ## HTTPS on the room's pages
@@ -3867,6 +3928,7 @@ the plan holds the how, step by step with the code.
 | Report a problem from the table: a button on the room page opens a ticket in the organization's own helpdesk (GLPI, Zammad, a mail address or a webhook), sent by the room itself, with its software, its devices and the problems it has noted, and no line of its log. Never a picture or a sound, and nothing said, shown or named in a meeting: only whether a call is under way, on which platform, and its error; off by default. Tested against stand-ins, and once by hand against GLPI and Zammad in containers | [spec](../docs/superpowers/specs/2026-12-08-report-a-problem-design.md) | — |
 | Meeting notes sent to the organization's own tools, decided by the owner on 2026-12-08 and built: one destination named in **Settings**, a WebDAV folder (Nextcloud, with a file drop the room can add to and not read) or a webhook signed by Standard Webhooks; named on the table's card and ticked for each meeting; text only, once the notes are written, never the link and never sound; the tries of the mail; **Send a test**. Tested against stand-ins, and run once against Nextcloud 35 and a Standard Webhooks receiver in containers; never in a real room. Matrix, Mattermost, Outline, BookStack and La Suite Docs later | [spec](../docs/superpowers/specs/2026-12-08-notes-to-your-tools-design.md) | [plan](../docs/superpowers/plans/2026-12-08-notes-to-your-tools.md) |
 | Nextcloud Talk on servers the organization names: a link is a Talk call only when its host is on the room's list (`meeting.nextcloud_talk_domains`, **Settings**, then **Meetings**) and its path is a conversation's; the room drives Talk's own page on the TV as a guest, with the origin's data cleared before and after, asks for the page in English to read its buttons, ends the join when a page leaves the listed servers (a server's redirect, to its sign-in or another host, loads first), reads where the conversation stands from Talk's documented API; the conversation's password at the table, the lobby and a call not yet started as the waiting room; the microphone, the camera and leaving at the table. Tested against a stand-in; in calls on a real Talk 25 in containers | [spec](../docs/superpowers/specs/2026-12-08-nextcloud-talk-design.md) | — |
+| Reset a room: **Repair** (the package state mended, the room software restarted), **Reset settings** (the installer's own config, keeping the name, the language and where the page is, and as chosen the keys, the PIN and the HTTPS authority) and **Factory reset** (the room's settings, keys and data deleted, a reboot into the first run), under **Settings**, then **Reset** and with `openroom-reset` over SSH; and the root helper's watch of a room that keeps stopping at its start, which puts back the config, then the release, it last started with. Tested against stand-ins only | [spec](../docs/superpowers/specs/2026-12-14-system-reset-design.md) | built without a separate plan |
 | Signed releases and a bill of materials: decided by the owner on 2026-12-08 (keyless Sigstore signatures, CycloneDX). Its phase 2 is built: every release file signed by its release job in the `release` environment, which waits for the owner and refuses to sign without a reviewer; each signature verified against the trusted root a room carries; bills of materials for the package, the room's libraries, the dashboard, the image and the door sign; the door sign's APK built and signed in Actions. Nothing has been signed by a real release yet. Phase 3, a room that installs signed versions only, is not built | [spec](../docs/superpowers/specs/2026-12-08-signed-releases-and-sbom-design.md) | [plan](../docs/superpowers/plans/2026-12-08-signed-releases.md) |
 
 ### Decisions worth knowing before changing things
@@ -3912,6 +3974,7 @@ published protocol or from recordings of it. Each row's last column leads to the
 | TV control, all six brands | Tested against stand-ins for each TV. None is yet confirmed on a real TV by this project. | [TV brands](#tv-brands) |
 | Updates from a mirror of your own, and a version held | Tested against a stand-in HTTPS git server and Forgejo in a container. Never with a real organization's mirror or on a Raspberry Pi. | [Updates from a mirror of your own](#updates-from-a-mirror-of-your-own) |
 | **Settings**: saving and the undo, software updates and rollback, Wi-Fi with the safety net, the laptop switch's test, the door sign as device owner | Tested against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android. The hands-on checklist is still to be run on a room's Pis and a panel. | [Hands-on checklist](#hands-on-checklist) |
+| Resetting a room (repair, settings, factory), `openroom-reset`, and the root helper's watch of a room that keeps stopping at its start | Tested against stand-ins for systemd, dpkg and apt-get, on temporary folders, with refusing stand-ins for the privileged commands first on the path; the page in Chromium. Never run on a Raspberry Pi, on real PC hardware or in a real room, and no room has been seen in a restart loop. | [Reset a room](#reset-a-room) |
 | Auto framing, the AI HAT, counting people, releasing an empty booking | Tested against stand-ins for the camera, the AI HAT and the calendar. | [Auto framing, and counting the people in the room](#auto-framing-and-counting-the-people-in-the-room) |
 | The door sign's camera in UniFi Protect | Its people detection is built and not yet tried on a panel or against a Protect console. What was tried of the picture and the sound is in their specs. | [Specs and plans](#specs-and-plans) |
 | The quick start: the install with no config, the first-run screen, **Get started** | Run in a Debian 13 container at every change. Not yet on a Raspberry Pi or on real PC hardware, and no first call through it. | [A room's first run](#a-rooms-first-run) |
@@ -3955,6 +4018,7 @@ Mostly inherited from the first prototype, or work not yet done:
 - The buttons, menus and notices of Zoom's client that the meeting screen relies on were read from Zoom's 6.5.0 web client files, not yet from a live meeting, and the English labels it looks for on Google Meet's call page are the controls plan's wording; a control whose button the page does not find is hidden rather than pressed wrongly. The first real meeting confirms them: the Zoom guide's **In the meeting** section lists the inventory to run with `GET /api/meeting/diagnostics`, and the Meet guide says what to check on a Meet call.
 - The TV remote, the pairing and the touchpad are verified against a fake TV and a fake virtual mouse, not yet on an LG C6 behind a room Pi, and the Sony, Roku, Fire TV and Google TV adapters against stand-ins for those TVs ([TV brands](#tv-brands)); the gesture numbers (gain, tap and hold times, the scroll notch) are constants at the top of `touchpad.js`, tuned on the table's own screen.
 - Room settings are verified against stand-ins for NetworkManager, systemd, journald, pip, git, GitHub and Android, not yet on a room's Pis or a panel: the hands-on checklist under [Settings on the table screen](#settings-on-the-table-screen) and the door sign's own are still to be run.
+- Resetting a room is tested against stand-ins only ([Reset a room](#reset-a-room)): a repair's `apt-get -f install` on a real broken package state, a factory reset's reboot into the first run, and the watch of a room that keeps stopping at its start are still to be seen on a room computer. A repair does not reinstall the package's own files (there is no apt repository to fetch them from) and does not rebuild a release: a release that does not start is switched back from **Software**, or mended by the installer. `openroom-reset` is not on `sudo`'s path.
 - A PC as the room computer or the table screen is verified in containers only, never yet on real PC hardware: [What was verified, and how](#what-was-verified-and-how) lists what was run and what is still to be seen in a room.
 - Your own photographs on the door sign are verified with real picture files on a development machine and in a desktop Chromium, not yet on a Raspberry Pi, a wall panel or a phone: how long a Pi takes to convert a 50 megapixel picture is not known (it is given 60 seconds). An iPhone's HEIC pictures are refused: a browser that does not turn them into JPEG when they are chosen must be given JPEGs.
 - The package ([Install from the package](#install-from-the-package)) is the installer and not the room's software, and there is no apt repository: a newer package is a file to download and install, and `apt upgrade` finds none by itself. It is verified in containers only, never yet on a Raspberry Pi or on real PC hardware. `apt purge openroom` does not undo the keyboard layout, the TV's mode, the user's groups, the packages the installer added or a PC's desktop.

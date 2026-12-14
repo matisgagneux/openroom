@@ -429,5 +429,8 @@ window.openroomCatalog = {"lang": "ar", "words": {
   "tv.preview": "معاينة الكاميرا",
   "tv.preview_unavailable": "معاينة الكاميرا غير متاحة",
   "tv.qr_label": "رمز QR لعنوان صفحة الغرفة",
+  "tv.recovered_config": "ظلت الغرفة تتوقف عند بدء التشغيل، فعادت إلى الإعدادات التي بدأت بها آخر مرة.",
+  "tv.recovered_release": "ظلت الغرفة تتوقف عند بدء التشغيل، فعادت إلى الإصدار الذي كانت تعمل به من قبل.",
+  "tv.recovery_hint": "إذا تكرر ذلك: Options ثم Settings ثم Reset على شاشة الطاولة.",
   "tv.scan": "أو امسحه بكاميرا هاتف"
 }, "same": ["common.comma", "meeting.switch"]};
