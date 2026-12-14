@@ -493,7 +493,7 @@ def test_panel_style_shows_the_photograph_the_clock_today_and_what_the_table_doe
         assert page.locator("#panel-clock").inner_text() != "" and page.locator("#panel-date").inner_text() != ""
         rows = page.locator("#panel-events li")
         assert "Design review" in rows.nth(0).inner_text() and "Planning" in rows.nth(1).inner_text()
-        assert rows.nth(0).get_attribute("class") == "on" and "Starting soon" in rows.nth(0).inner_text()   # five minutes away
+        assert rows.nth(0).get_attribute("class") == "on" and "starting soon" in rows.nth(0).inner_text().lower()   # five minutes away (drawn in capitals)
         assert rows.nth(1).get_attribute("class") is None
         assert page.locator(".panel-actions li").count() == 6 and page.locator("button").count() == 0   # the TV has nothing to press
         assert "skyline" in page.evaluate("document.body.style.getPropertyValue('--photo')")   # the sign's photograph, by default
