@@ -7367,7 +7367,7 @@ def test_the_section_labels_and_quiet_buttons_keep_their_colour_when_the_status_
         page.click("#link-form button[type=submit]")
         page.wait_for_function("document.body.dataset.state === 'error'", timeout=5000)
         assert colour(page, ".sound-section .kicker") == periwinkle and colour(page, ".camera-section .kicker") == periwinkle
-        assert colour(page, "#louder") == white and colour(page, "#screen-picker button") == white
+        assert colour(page, "#louder") == white and colour(page, "#screen-picker button") == "rgb(250, 250, 250)"   # the style in use: light on the primary
         assert colour(page, "#kicker") == dark_blue and colour(page, "#actions button") == dark_blue
         page.close()
 

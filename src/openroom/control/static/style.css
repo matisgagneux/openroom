@@ -408,6 +408,7 @@ body[data-state="meeting"] .dialog-card .detail {
 }
 body[data-state="meeting"] .participant .button.primary {
   background: var(--blue-600);
+  color: var(--primary-foreground);
   border-color: var(--blue-600);
 }
 .chat {
@@ -899,7 +900,7 @@ body[data-state="error"] .status-card .button.primary {
   bottom: 0;
   z-index: 50;
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
-  background: #0B1220;
+  background: var(--tray);
   display: grid;
   gap: 6px;
   touch-action: none;
@@ -960,6 +961,7 @@ body[data-state="error"] .status-card .button.primary {
   flex: 1.8 1 0;
   max-width: 180px;
   background: var(--blue-600);
+  color: var(--primary-foreground);
   font-weight: 600;
 }
 .keyboard .key.down {
@@ -1258,6 +1260,7 @@ body.keyboard-open .schedule {
 }
 #preset-save-mode[aria-pressed="true"] {
   background: var(--blue-600);
+  color: var(--primary-foreground);
   border-color: var(--blue-600);
 }
 .link-button {
@@ -2081,6 +2084,7 @@ body.keyboard-open .schedule {
 }
 .touchpad .touchpad-switch .button[aria-pressed="true"] {
   background: var(--blue-600);
+  color: var(--primary-foreground);
 }
 .touchpad #touchpad-done {
   flex: 0 0 auto;
@@ -2102,6 +2106,7 @@ body.keyboard-open .schedule {
 }
 .touchpad .touchpad-keys[aria-pressed="true"] {
   background: var(--blue-600);
+  color: var(--primary-foreground);
   border-color: var(--blue-600);
 }
 .touchpad .touchpad-keys[hidden], .touchpad .touchpad-cancel[hidden], .touchpad-switch[hidden] {
@@ -2228,6 +2233,7 @@ body.keyboard-open .schedule {
 }
 body[data-state="meeting"] .button.nav.current {
   background: var(--blue-600);
+  color: var(--primary-foreground);
   border-color: var(--blue-600);
 }
 @media (max-width: 899px) {
@@ -3125,6 +3131,7 @@ select.setting-input:focus-visible {
 }
 .button.setting-switch[aria-checked="true"] {
   background: var(--blue-600);
+  color: var(--primary-foreground);
   border-color: var(--blue-600);
 }
 .setting-choices, .setting-lines {
@@ -3147,6 +3154,7 @@ select.setting-input:focus-visible {
 }
 .button.setting-choice[aria-pressed="true"] {
   background: var(--blue-600);
+  color: var(--primary-foreground);
   border-color: var(--blue-600);
 }
 .setting-list {
@@ -3308,6 +3316,7 @@ select.setting-input:focus-visible {
 }
 .tool-bar .button[aria-pressed="true"] {
   background: var(--blue-600);
+  color: var(--primary-foreground);
   border-color: var(--blue-600);
 }
 .tool-note {
@@ -3798,6 +3807,7 @@ select.setting-input:focus-visible {
 }
 .button.network-choice.chosen {
   background: var(--blue-600);
+  color: var(--primary-foreground);
   border-color: var(--blue-600);
 }
 .network-name {
